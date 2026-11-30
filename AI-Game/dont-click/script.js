@@ -1,3 +1,21 @@
+(function () {
+  const urlParams = new URLSearchParams(window.location.search);
+
+  let initialLang = "ja";
+  try {
+    const saved = localStorage.getItem("dontclick-lang");
+    if (saved === "en" || saved === "ja") initialLang = saved;
+  } catch (e) { }
+
+  const paramLang = (urlParams.get("lang") || "").toLowerCase();
+  if (paramLang === "en" || paramLang === "ja") initialLang = paramLang;
+
+  window.DontClickConfig = {
+    BASE_URL: "https://mono.hamusata.f5.si/AI-Game/dont-click/",
+    SHARE_URL: "https://mono.hamusata.f5.si/AI-Game/dont-click/",
+    lang: initialLang,
+  };
+})();
 (() => {
   "use strict";
   const $ = (s) => document.querySelector(s);
@@ -104,7 +122,7 @@
         t +
         "\n称号：" +
         r +
-        "\n\nあなたは何秒耐えられる？\n\n#クリックするな #我慢しろ",
+        "\n\nあなたは何秒耐えられる？\n\n#クリックするな #我慢しろ #DontClickHoldOn #クリックするな #我慢しろ",
       ranks: [
         "指が勝手に動く人",
         "誘惑に弱い人",
@@ -258,7 +276,7 @@
         t +
         "\nRank: " +
         r +
-        "\n\nHow long can you last?\n\n#DontClickHoldOn",
+        "\n\nHow long can you last?\n\n#DontClickHoldOn #クリックするな #我慢しろ",
       ranks: [
         "Finger has a mind of its own",
         "Easily tempted",
@@ -1083,7 +1101,8 @@
       beep(660, 0.12, "triangle", 0.06);
   }
   function shareText(ms) {
-    return tr("share")(fmtDur(ms, 2), titleFor(ms / 1000));
+    const shareUrl = (window.DontClickConfig && window.DontClickConfig.SHARE_URL) || "https://mono.hamusata.f5.si/AI-Game/dont-click/";
+    return tr("share")(fmtDur(ms, 2), titleFor(ms / 1000)) + "\n\n" + shareUrl;
   }
   let lastOver = null;
   function fillOver(o) {
