@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>DON'T CLICK - @hamusata</title>
+
+  <meta name="description" content="ボタンを押すな。耐えろ。押した瞬間にゲームオーバー。何秒耐えられるか挑戦しよう。">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+
+  <link rel="canonical" href="https://mono.hamusata.f5.si/AI-Game/dont-click/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="mono | hamusata">
+  <meta property="og:url" content="https://mono.hamusata.f5.si/AI-Game/dont-click/">
+  <meta property="og:title" content="DON'T CLICK">
+  <meta property="og:description" content="ボタンを押すな。耐えろ。押した瞬間にゲームオーバー。何秒耐えられるか挑戦しよう。">
+  <meta property="og:image" content="https://mono.hamusata.f5.si/AI-Game/dont-click/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DON'T CLICK">
+  <meta name="twitter:description" content="ボタンを押すな。耐えろ。押した瞬間にゲームオーバー。何秒耐えられるか挑戦しよう。">
+  <meta name="twitter:image" content="https://mono.hamusata.f5.si/AI-Game/dont-click/ogp.png">
+<link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,600,0,0">
+</head>
+<body>
+<div id="app">
+  <div id="arena"></div>
+  <div id="hud">
+    <div class="l"><span class="nm">DON'T CLICK<br></span>BEST <b id="hBest">0.000</b></div>
+    <div id="hTime">0.000s</div>
+    <div id="hLv">LV 1</div>
+  </div>
+  <div id="msg"></div>
+  <div id="toasts"></div>
+  <div id="flash"></div>
+
+  <section class="screen on" id="start"><div class="box">
+    <p class="alias" data-i18n="alias"></p>
+    <h1 class="title">DON'T <span>CLICK</span></h1>
+    <p class="sub pl" data-i18n="rule"></p>
+    <p class="sub" id="sBest"></p>
+    <button class="ui primary" id="sStart" type="button">START</button>
+    <div class="row">
+      <button class="ui small" id="sSet" type="button" data-i18n="btnSettings"></button>
+      <button class="ui small" id="sLang" type="button"><span class="material-symbols-outlined" style="font-size:18px;vertical-align:middle">translate</span> <span id="sLangL1"></span>/<span id="sLangL2"></span></button>
+    </div>
+    <p class="hint" data-i18n="keys"></p>
+  </div></section>
+
+  <section class="screen" id="over"><div class="box">
+    <div class="col">
+      <p class="go">GAME OVER</p>
+      <div class="big" id="oTime">0.000</div>
+      <div class="ttl" id="oTitle"></div>
+      <p class="sub" id="oKill"></p>
+      <p class="sub">BEST RECORD　<b id="oBest" style="color:#fff"></b> <span class="chip" id="oNew" style="display:none">NEW BEST</span></p>
+      <button class="ui primary" id="oRetry" type="button">RETRY</button>
+    </div>
+    <div class="col">
+      <textarea id="oShare" readonly aria-label="share"></textarea>
+      <div class="row">
+        <button class="ui small" id="oCopy" type="button" data-i18n="copyIdle"></button>
+        <a class="ui small" id="oPost" href="#" target="_blank" rel="noopener" style="text-decoration:none" data-i18n="post"></a>
+        <button class="ui small" id="oSet" type="button" data-i18n="btnSettings"></button>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="screen" id="settings"><div class="box">
+    <h2 class="title" style="font-size:30px" data-i18n="setTitle"></h2>
+    <div class="row">
+      <button class="ui small" id="tLang" type="button"></button>
+      <button class="ui small" id="tSound" type="button"></button>
+      <button class="ui small" id="tReduce" type="button"></button>
+    </div>
+    <p class="hint pl" data-i18n="setHint"></p>
+    <div class="row">
+      <button class="ui small" id="sReset" type="button">記録をリセット</button>
+      <button class="ui primary" id="sClose" type="button" style="padding:10px 26px" data-i18n="back"></button>
+    </div>
+  </div></section>
+
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
