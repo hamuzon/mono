@@ -61,11 +61,11 @@
   }
   syncUrlQuery();
 
-  // シェアURL: 英語なら英語版(?lang=en)、日本語なら通常URL
+  // シェアURL: 英語なら英語版(?lang=en)、日本語なら lang=ja を付与
   function getShareUrl() {
     return C.isEn
       ? (C.BASE_URL + '?lang=en')
-      : C.BASE_URL;
+      : (C.BASE_URL + '?lang=ja');
   }
 
   let userX = C.W / 2;
@@ -574,7 +574,7 @@
         'Can you stack higher?\n\n' +
         shareUrl + '\n' + hashtags)
       : ('🍣 寿司タワー【' + MODES[mode].label + '・' + LEVELS[level].label + '】に挑戦！\n' +
-        '最高の高さ: ' + peakH.toFixed(1) + 'cm\n' +
+        'タワーの高さ: ' + peakH.toFixed(1) + 'cm\n' +
         '最多記録: ' + maxN + '貫' + (newH || newN ? '（自己ベスト更新🎉）' : '') + '\n' +
         'グラグラ揺れる寿司をどこまで積めるか挑戦しよう！\n\n' +
         shareUrl + '\n' + hashtags);
