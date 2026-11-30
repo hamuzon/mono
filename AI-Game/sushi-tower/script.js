@@ -654,6 +654,10 @@
     endAt = now + 1300;
     held = null;
 
+    peakH = curH;
+    peakN = curN;
+    maxN = curN;
+
     addText(msg, C.W / 2, H * .4 - cam - baseCam, '#ffe14a', 34);
     Audio.milestone();
   }
@@ -687,9 +691,6 @@
   function tickLimits(now, dt) {
     if (ending) {
       if (now >= endAt) {
-        peakH = curH;
-        peakN = curN;
-        maxN = curN;
         endGame();
       }
       return;
@@ -782,11 +783,11 @@
       curH = Math.max(0, (C.PLAT_TOP - towerTop) / C.CM);
       curN = bodies.length;
 
-      if (state === 'play' && allSettled && curN > maxN) {
+      if (state === 'play' && !ending && allSettled && curN > maxN) {
         maxN = curN;
       }
 
-      if (state === 'play' && allSettled && bodies.length > 0 && curH > peakH) {
+      if (state === 'play' && !ending && allSettled && bodies.length > 0 && curH > peakH) {
         peakH = curH;
         peakN = curN;
         const m = Math.floor(peakN / 5) * 5;
