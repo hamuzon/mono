@@ -1,0 +1,14 @@
+{
+  "cards": [
+    {
+      "title": "DON'T CLICK",
+      "text": "ボタンを押すな。耐えろ。押した瞬間にゲームオーバー。何秒耐えられるか挑戦しよう。 / Don't press the button. Endure. Press it and it's game over. How long can you last?",
+      "url": "/AI-Game/dont-click/"
+    },
+    {
+      "title": "寿司タワー / Sushi Tower",
+      "text": "AIを使って寿司をタワー状に積むゲームを作りました。ぜひ遊んでみてください！ / A sushi tower stacking game created with AI. Please give it a try!",
+      "url": "/AI-Game/sushi-tower/"
+    }
+  ]
+}
