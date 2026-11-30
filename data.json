@@ -41,14 +41,24 @@
       "url": "/Counter/"
     },
     {
+      "title": "日本円お釣り計算",
+      "text": "日本円の紙幣・硬貨を使って、支払い後の手持ちが少なくなるお釣りの計算ツールです。",
+      "url": "/otsuri-calculator/"
+    },
+    {
       "title": "Time CSS Clock",
       "text": "CSSだけで動く時計です ※ siyukatu様のAPIより時間取得 / A clock that runs entirely on CSS. Time is fetched from siyukatu's API.",
       "url": "/css-clock/"
     },
     {
-      "title": "日本円お釣り計算",
-      "text": "日本円の紙幣・硬貨を使って、支払い後の手持ちが少なくなるお釣りの計算ツールです。",
-      "url": "/otsuri-calculator/"
+      "title": "寿司タワー / Sushi Tower",
+      "text": "AIを使って寿司をタワー状に積むゲームを作りました。ぜひ遊んでみてください！ / A sushi tower stacking game created with AI. Please give it a try!",
+      "url": "/AI-Game/sushi-tower/"
+    },
+    {
+      "title": "DON'T CLICK",
+      "text": "ボタンを押すな。耐えろ。押した瞬間にゲームオーバー。何秒耐えられるか挑戦しよう。 / Don't press the button. Endure. Press it and it's game over. How long can you last?",
+      "url": "/AI-Game/dont-click/"
     },
     {
       "title": "ネザー座標変換 / Nether Coordinate Transformation",
@@ -57,13 +67,8 @@
     },
     {
       "title": "標準銀河アルファベット変換 / Standard Galactic Alphabet Converter",
-      "text": "MC Tools / Minecraftのエンチャントテーブルで使われる標準銀河アルファベット（SGA）と英字を相互変換できるツールです。/ A tool to convert between the Standard Galactic Alphabet (SGA) used on Minecraft enchanting tables and English letters.",
+      "text": "Minecraftのエンチャントテーブルで使う標準銀河アルファベット（SGA）と英字を相互変換。 / Converts between SGA and English letters.",
       "url": "/Calculators_Standard_Galactic_Alphabet/"
-    },
-    {
-      "title": "寿司タワー / Sushi Tower",
-      "text": "AIを使って寿司をタワー状に積むゲームを作りました。ぜひ遊んでみてください！ / A sushi tower stacking game created with AI. Please give it a try!",
-      "url": "/AI-Game/sushi-tower/"
     }
   ]
 }
