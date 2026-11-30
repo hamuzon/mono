@@ -187,6 +187,8 @@
   let peakH = 0;
   let peakN = 0;
   let maxN = 0;
+  let finalH = 0;
+  let finalN = 0;
   let lastMilestone = 0;
 
   let texts = [];
@@ -529,6 +531,8 @@
     peakH = 0;
     peakN = 0;
     maxN = 0;
+    finalH = 0;
+    finalN = 0;
     lastMilestone = 0;
     lastFall = -1e9;
 
@@ -548,13 +552,15 @@
     const newH = peakH > best + 1e-9 && peakH > 0;
     const newN = maxN > bestN;
 
-    document.getElementById('rh').textContent = peakH.toFixed(1);
+    const dispH = finalH > 0 ? finalH : peakH;
+    const dispN = finalN > 0 ? finalN : maxN;
+    document.getElementById('rh').textContent = dispH.toFixed(1);
 
     // リザルト画面で動作モードの文字を明記
     document.getElementById('rn').innerHTML = C.isEn
-      ? ('Max <b>' + maxN + ' pcs</b> ・ [' + MODES[mode].label + ' / ' + LEVELS[level].label + ' / ' + CTRLS[controlMode].label + ']<br>' +
+      ? ('Stacked <b>' + dispN + ' pcs</b> ・ [' + MODES[mode].label + ' / ' + LEVELS[level].label + ' / ' + CTRLS[controlMode].label + ']<br>' +
         'Best ' + best.toFixed(1) + ' cm / ' + bestN + ' pcs')
-      : ('最多 <b>' + maxN + ' 貫</b> ・ 【' + MODES[mode].label + ' / ' + LEVELS[level].label + ' / ' + CTRLS[controlMode].label + '】<br>' +
+      : ('積んだ数 <b>' + dispN + ' 貫</b> ・ 【' + MODES[mode].label + ' / ' + LEVELS[level].label + ' / ' + CTRLS[controlMode].label + '】<br>' +
         'ベスト ' + best.toFixed(1) + ' cm / ' + bestN + ' 貫');
 
     document.getElementById('rnew').textContent =
@@ -569,13 +575,13 @@
     // 𝕏 シェア文（動作モードは含めない）
     const tweet = C.isEn
       ? ('🍣 Challenged Sushi Tower [' + MODES[mode].label + ' / ' + LEVELS[level].label + ']!\n' +
-        'Height: ' + peakH.toFixed(1) + 'cm\n' +
-        'Stacked: ' + maxN + ' pcs' + (newH || newN ? ' (New Personal Best! 🎉)' : '') + '\n' +
+        'Height: ' + dispH.toFixed(1) + 'cm\n' +
+        'Stacked: ' + dispN + ' pcs' + (newH || newN ? ' (New Personal Best! 🎉)' : '') + '\n' +
         'Can you stack higher?\n\n' +
         shareUrl + '\n' + hashtags)
       : ('🍣 寿司タワー【' + MODES[mode].label + '・' + LEVELS[level].label + '】に挑戦！\n' +
-        'タワーの高さ: ' + peakH.toFixed(1) + 'cm\n' +
-        '最多記録: ' + maxN + '貫' + (newH || newN ? '（自己ベスト更新🎉）' : '') + '\n' +
+        'タワーの高さ: ' + dispH.toFixed(1) + 'cm\n' +
+        '積んだ数: ' + dispN + '貫' + (newH || newN ? '（自己ベスト更新🎉）' : '') + '\n' +
         'グラグラ揺れる寿司をどこまで積めるか挑戦しよう！\n\n' +
         shareUrl + '\n' + hashtags);
 
@@ -654,9 +660,8 @@
     endAt = now + 1300;
     held = null;
 
-    peakH = curH;
-    peakN = curN;
-    maxN = curN;
+    finalH = curH;
+    finalN = curN;
 
     addText(msg, C.W / 2, H * .4 - cam - baseCam, '#ffe14a', 34);
     Audio.milestone();
@@ -783,11 +788,11 @@
       curH = Math.max(0, (C.PLAT_TOP - towerTop) / C.CM);
       curN = bodies.length;
 
-      if (state === 'play' && !ending && allSettled && curN > maxN) {
+      if (state === 'play' && !ending && curN > maxN) {
         maxN = curN;
       }
 
-      if (state === 'play' && !ending && allSettled && bodies.length > 0 && curH > peakH) {
+      if (state === 'play' && !ending && bodies.length > 0 && curH > peakH) {
         peakH = curH;
         peakN = curN;
         const m = Math.floor(peakN / 5) * 5;
@@ -940,8 +945,8 @@
     offCtx.shadowColor = '#000';
     offCtx.shadowBlur = 6;
     const titleText = C.isEn
-      ? ('🍣 Sushi Tower: ' + peakH.toFixed(1) + 'cm (' + maxN + ' pcs)')
-      : ('🍣 寿司タワー: ' + peakH.toFixed(1) + 'cm (' + maxN + '貫)');
+      ? ('🍣 Sushi Tower: ' + (finalH > 0 ? finalH : peakH).toFixed(1) + 'cm (' + (finalN > 0 ? finalN : maxN) + ' pcs)')
+      : ('🍣 寿司タワー: ' + (finalH > 0 ? finalH : peakH).toFixed(1) + 'cm (' + (finalN > 0 ? finalN : maxN) + '貫)');
     offCtx.fillText(titleText, C.W / 2, 34);
 
     const pad = n => String(n).padStart(2, '0');
@@ -979,6 +984,8 @@
     peakH = 0;
     peakN = 0;
     maxN = 0;
+    finalH = 0;
+    finalN = 0;
 
     resetLimits();
     renderLives();
