@@ -122,7 +122,8 @@
         t +
         "\n称号：" +
         r +
-        "\n\nあなたは何秒耐えられる？\n\n#クリックするな #我慢しろ #DontClickHoldOn #クリックするな #我慢しろ",
+        "\n\nあなたは何秒耐えられる？\n\n#クリックするな #我慢しろ #DontClickHoldOn",
+
       ranks: [
         "指が勝手に動く人",
         "誘惑に弱い人",
@@ -276,7 +277,7 @@
         t +
         "\nRank: " +
         r +
-        "\n\nHow long can you last?\n\n#DontClickHoldOn #クリックするな #我慢しろ",
+        "\n\nHow long can you last?\n\n#DontClickHoldOn #クリックするな #我慢しろ #DontClick #Resist",
       ranks: [
         "Finger has a mind of its own",
         "Easily tempted",
