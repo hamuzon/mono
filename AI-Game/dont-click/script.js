@@ -60,22 +60,22 @@
     "100% SAFE",
   ];
   const tr = (k) => I18N[k];
+  const RANK_THRESHOLDS = [
+    5, 10, 20, 30, 45, 60, 90, 120, 180, 300, 420, 600, 900, 1200, 1800,
+    2700, 3600, 5400, 7200, 10800, 14400, 18000, 21600, 28800, 36000, 43200,
+    57600, 72000, 86400, 108000,
+  ];
   function titleFor(s) {
-    const i =
-      s < 5
-        ? 0
-        : s < 10
-          ? 1
-          : s < 30
-            ? 2
-            : s < 60
-              ? 3
-              : s < 120
-                ? 4
-                : s < 300
-                  ? 5
-                  : 6;
-    return tr("ranks")[i];
+    let i = RANK_THRESHOLDS.length;
+    for (let k = 0; k < RANK_THRESHOLDS.length; k++) {
+      if (s < RANK_THRESHOLDS[k]) {
+        i = k;
+        break;
+      }
+    }
+    const ranks = tr("ranks");
+    if (i >= ranks.length) i = ranks.length - 1;
+    return ranks[i];
   }
   function fmtDur(ms, dec) {
     dec = dec == null ? 2 : dec;
