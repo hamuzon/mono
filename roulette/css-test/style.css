@@ -502,3 +502,42 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(118, 88, 223, .3
   .options-card.is-open { scroll-margin-top: 16px; }
   .workspace.is-edit-open { grid-template-columns: 1fr; }
 }
+
+.wheel-card, .options-card, .history-card {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.intro h1 { color: #0a4f88; text-shadow: 0 1px 0 rgba(255, 255, 255, .55); }
+
+.result-label { color: #3f4047; font-size: 14px; }
+.result-value { color: #14151a; font-size: 27px; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+.spin-hint { color: #3f4047; font-size: 12px; }
+
+.wheel-center {
+  width: 92px;
+  height: 92px;
+  border: 3px solid rgba(255, 255, 255, .95);
+  color: #0b6cb8;
+  box-shadow: 0 3px 10px rgba(20, 40, 80, .3);
+}
+.wheel-center .material-symbols-rounded { font-size: 26px; }
+.wheel-center span:last-child { font-size: 14px; font-weight: 700; }
+
+.field-label, .toggle-title { color: #2f3037; }
+.list-shortcut, .muted { color: #45464d; }
+.count-badge { color: #2f3037; background: rgba(255, 255, 255, .8); }
+.options-message, .export-message, .save-message, .empty-saves, .empty-history { color: #45464d; }
+.settings-title { color: #2f3037; }
+
+.option-input, .bulk-input { background: rgba(255, 255, 255, .92); color: #1f2024; border-color: #cfd1d7; }
+.add-button { border-color: #168fe2; color: #0b6cb8; background: rgba(255, 255, 255, .86); }
+.utility-button { border-color: #cfd1d7; color: #2f3037; background: rgba(255, 255, 255, .86); }
+.speed-button { border-color: #cfd1d7; color: #2f3037; background: rgba(255, 255, 255, .86); }
+.remove-option { color: #5b5c63; }
+.text-button { color: #3f4047; }
+.history-item, .save-item { background: rgba(255, 255, 255, .78); }
+.history-number { color: #45464d; }
+.history-value { color: #1f2024; }
+.footer, .footer a { color: #45464d; }
