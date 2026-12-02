@@ -247,8 +247,7 @@
     const winnerIndex = Math.floor(Math.random() * state.options.length);
     const winner = state.options[winnerIndex];
     const startAngle = ((rotation % 360) + 360) % 360;
-    const step = 360 / state.options.length;
-    const targetAngle = (360 - ((winnerIndex + 0.5) * step % 360)) % 360;
+    const targetAngle = getTargetAngle(winnerIndex, state.options.length);
     const adjustment = (targetAngle - startAngle + 360) % 360;
     const endAngle = startAngle + 360 * 6 + adjustment;
     const duration = state.spinSpeed === "instant" ? 1400 : SPIN_DURATIONS[state.spinSpeed];
@@ -445,9 +444,9 @@
     renderHistory();
     spinButton.disabled = spinning || exporting !== "" || state.options.length < MIN_OPTIONS_TO_SPIN;
     const spinLabel = spinButton.querySelector("span:last-child");
-    spinLabel.textContent = spinning ? "回転中" : state.options.length < MIN_OPTIONS_TO_SPIN ? "候補不足" : resultValue.textContent === "まだ決まっていません" ? "回す" : "もう一度";
-    spinButton.setAttribute("aria-label", spinning ? "ルーレットが回転中です" : state.options.length < MIN_OPTIONS_TO_SPIN ? `候補を${MIN_OPTIONS_TO_SPIN}つ以上追加してください` : resultValue.textContent === "まだ決まっていません" ? "ルーレットを回す" : "もう一度ルーレットを回す");
-    if (!spinning && state.options.length < MIN_OPTIONS_TO_SPIN) spinHint.textContent = `回すには選択肢を${MIN_OPTIONS_TO_SPIN}つ以上追加してください`;
+    spinLabel.textContent = spinning ? "回転中" : state.options.length < MIN_OPTIONS_TO_SPIN ? "不足" : resultValue.textContent === "まだ決まっていません" ? "回す" : "もう一度";
+    spinButton.setAttribute("aria-label", spinning ? "ルーレットが回転中です" : state.options.length < MIN_OPTIONS_TO_SPIN ? `選択肢が不足しています。${MIN_OPTIONS_TO_SPIN}つ以上追加してください` : resultValue.textContent === "まだ決まっていません" ? "ルーレットを回す" : "もう一度ルーレットを回す");
+    if (!spinning && state.options.length < MIN_OPTIONS_TO_SPIN) spinHint.textContent = `選択肢が不足しています（${MIN_OPTIONS_TO_SPIN}つ以上必要です）`;
     else if (!spinning) spinHint.textContent = "ボタンを押してスタート";
     saveState();
   }
@@ -470,6 +469,12 @@
     document.getElementById("clear-history").disabled = state.history.length === 0;
   }
 
+  function getTargetAngle(winnerIndex, count) {
+    if (count <= 1) return Math.random() * 360;
+    const step = 360 / count;
+    return (360 - ((winnerIndex + 0.5) * step % 360)) % 360;
+  }
+
   function spin() {
     if (spinning || state.options.length < MIN_OPTIONS_TO_SPIN) return;
     spinning = true;
@@ -480,9 +485,8 @@
     renderOptions();
 
     const winnerIndex = Math.floor(Math.random() * state.options.length);
-    const step = 360 / state.options.length;
-    const targetAngle = (360 - ((winnerIndex + 0.5) * step % 360)) % 360;
     const currentAngle = ((rotation % 360) + 360) % 360;
+    const targetAngle = getTargetAngle(winnerIndex, state.options.length);
     const adjustment = (targetAngle - currentAngle + 360) % 360;
 
     if (state.spinSpeed === "instant") {
