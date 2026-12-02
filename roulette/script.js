@@ -5,6 +5,12 @@
   const MAX_OPTIONS = 20;
   const MAX_OPTION_LENGTH = 32;
   const SPIN_DURATIONS = { slow: 8000, normal: 5200, fast: 2600 };
+  const EXPORT_WIDTH = 1200;
+  const EXPORT_HEIGHT = 1320;
+  const EXPORT_WHEEL_SIZE = 1000;
+  const EXPORT_WHEEL_CENTER_X = EXPORT_WIDTH / 2;
+  const EXPORT_WHEEL_CENTER_Y = 650;
+  const EXPORT_WHEEL_TOP = 150;
   const VIDEO_FORMATS = [
     { mimeType: "video/mp4;codecs=avc1.42E01E", extension: "mp4", label: "MP4" },
     { mimeType: "video/mp4", extension: "mp4", label: "MP4" },
@@ -94,8 +100,8 @@
     const imageSvg = wheel.cloneNode(true);
     const imageRotor = imageSvg.querySelector("#wheel-rotor");
     imageSvg.setAttribute("xmlns", svgNS);
-    imageSvg.setAttribute("width", "500");
-    imageSvg.setAttribute("height", "500");
+    imageSvg.setAttribute("width", String(EXPORT_WHEEL_SIZE));
+    imageSvg.setAttribute("height", String(EXPORT_WHEEL_SIZE));
     imageRotor.removeAttribute("style");
     imageRotor.removeAttribute("transform");
     return new Blob([new XMLSerializer().serializeToString(imageSvg)], { type: "image/svg+xml;charset=utf-8" });
@@ -118,8 +124,8 @@
 
   function createExportCanvas() {
     const canvas = document.createElement("canvas");
-    canvas.width = 600;
-    canvas.height = 650;
+    canvas.width = EXPORT_WIDTH;
+    canvas.height = EXPORT_HEIGHT;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("画像を書き出すためのCanvasを利用できません。");
     return { canvas, context };
@@ -127,45 +133,45 @@
 
   function drawExportFrame(context, image, angle, result = "") {
     context.fillStyle = "#fff";
-    context.fillRect(0, 0, 600, 650);
+    context.fillRect(0, 0, EXPORT_WIDTH, EXPORT_HEIGHT);
     context.fillStyle = "#45464a";
-    context.font = '700 24px "Noto Sans JP", sans-serif';
+    context.font = '700 44px "Noto Sans JP", sans-serif';
     context.textAlign = "center";
-    context.fillText("ルーレット", 300, 34);
+    context.fillText("ルーレット", EXPORT_WHEEL_CENTER_X, 70);
 
     context.save();
-    context.translate(300, 310);
+    context.translate(EXPORT_WHEEL_CENTER_X, EXPORT_WHEEL_CENTER_Y);
     context.rotate(angle * Math.PI / 180);
-    context.drawImage(image, -250, -250, 500, 500);
+    context.drawImage(image, -EXPORT_WHEEL_SIZE / 2, -EXPORT_WHEEL_SIZE / 2, EXPORT_WHEEL_SIZE, EXPORT_WHEEL_SIZE);
     context.restore();
 
     context.save();
     context.beginPath();
-    context.arc(300, 310, 238, 0, Math.PI * 2);
+    context.arc(EXPORT_WHEEL_CENTER_X, EXPORT_WHEEL_CENTER_Y, EXPORT_WHEEL_SIZE * 238 / 500, 0, Math.PI * 2);
     context.strokeStyle = "#d9e0e8";
-    context.lineWidth = 4;
+    context.lineWidth = 8;
     context.stroke();
     context.restore();
 
     context.save();
     context.shadowColor = "rgba(0, 0, 0, .28)";
-    context.shadowBlur = 5;
+    context.shadowBlur = 10;
     context.fillStyle = "#168fe2";
     context.beginPath();
-    context.moveTo(300, 98);
-    context.lineTo(284, 59);
-    context.lineTo(316, 59);
+    context.moveTo(EXPORT_WHEEL_CENTER_X, EXPORT_WHEEL_TOP + 76);
+    context.lineTo(EXPORT_WHEEL_CENTER_X - 32, EXPORT_WHEEL_TOP - 30);
+    context.lineTo(EXPORT_WHEEL_CENTER_X + 32, EXPORT_WHEEL_TOP - 30);
     context.closePath();
     context.fill();
-    context.lineWidth = 2;
+    context.lineWidth = 4;
     context.strokeStyle = "#fff";
     context.stroke();
     context.restore();
 
     if (result) {
       context.fillStyle = "#45464a";
-      context.font = '600 19px "Noto Sans JP", sans-serif';
-      context.fillText(`結果：${result}`, 300, 610, 560);
+      context.font = '600 36px "Noto Sans JP", sans-serif';
+      context.fillText(`結果：${result}`, EXPORT_WHEEL_CENTER_X, 1240, EXPORT_WIDTH - 40);
     }
   }
 
@@ -211,7 +217,7 @@
     let videoFormat;
     for (const format of getSupportedVideoFormats()) {
       try {
-        recorder = new MediaRecorder(stream, { mimeType: format.mimeType });
+        recorder = new MediaRecorder(stream, { mimeType: format.mimeType, videoBitsPerSecond: 12_000_000 });
         videoFormat = format;
         break;
       } catch (error) {

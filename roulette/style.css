@@ -339,7 +339,7 @@ body {
 .page { padding-top: 36px; }
 .intro { margin-bottom: 20px; }
 .eyebrow { color: #168fe2; letter-spacing: .04em; }
-.intro h1 { display: flex; align-items: center; gap: 7px; font-size: clamp(30px, 4vw, 38px); letter-spacing: -.06em; }
+.intro h1 { display: flex; align-items: center; gap: 7px; color: #168fe2; font-size: clamp(30px, 4vw, 38px); letter-spacing: -.06em; }
 .intro h1 .material-symbols-rounded { font-size: .8em; }
 .intro-copy { color: #888990; }
 
