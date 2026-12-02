@@ -1,3 +1,4 @@
+
 {
   "cards": [
     {
@@ -69,6 +70,11 @@
       "title": "標準銀河アルファベット変換 / Standard Galactic Alphabet Converter",
       "text": "Minecraftのエンチャントテーブルで使う標準銀河アルファベット（SGA）と英字を相互変換。 / Converts between SGA and English letters.",
       "url": "/Calculators_Standard_Galactic_Alphabet/"
+    },
+    {
+      "title": "Test Lab",
+      "text": "テスト・実験・動作確認に使用するサイトです。 / This site is used for testing, experiments, and development.",
+      "url": "https://test-lab.hamusata.f5.si/"
     }
   ]
 }
