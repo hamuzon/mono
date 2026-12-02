@@ -75,6 +75,11 @@
       "title": "Test Lab",
       "text": "テスト・実験・動作確認に使用するサイトです。 / This site is used for testing, experiments, and development.",
       "url": "https://test-lab.hamusata.f5.si/"
+    },
+    {
+      "title": "ルーレット / Roulette",
+      "text": "候補を自由に編集して回せるルーレット / A customizable roulette wheel with editable options",
+      "url": "/roulette/"
     }
   ]
 }

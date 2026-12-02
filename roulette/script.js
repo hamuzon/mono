@@ -3,9 +3,19 @@
 
   const STORAGE_KEY = "mono-roulette-v1";
   const MAX_OPTIONS = 20;
-  const MAX_HISTORY = 8;
+  const MAX_OPTION_LENGTH = 32;
+  const SPIN_DURATIONS = { slow: 8000, normal: 5200, fast: 2600 };
+  const VIDEO_FORMATS = [
+    { mimeType: "video/mp4;codecs=avc1.42E01E", extension: "mp4", label: "MP4" },
+    { mimeType: "video/mp4", extension: "mp4", label: "MP4" },
+    { mimeType: "video/webm;codecs=vp9", extension: "webm", label: "WebM" },
+    { mimeType: "video/webm;codecs=vp8", extension: "webm", label: "WebM" },
+    { mimeType: "video/webm", extension: "webm", label: "WebM" }
+  ];
+  const DEFAULT_OPTIONS = ["ランチ", "カフェ", "おうち", "おでかけ", "おまかせ", "休憩"];
   const COLORS = ["#ff6578", "#f7a900", "#ffdc4d", "#7fe5ae", "#72d6ec", "#6e91e5", "#a77be6", "#ee79b0", "#ff9d4d", "#78c7a6", "#78a3e8", "#e99b9b"];
   const svgNS = "http://www.w3.org/2000/svg";
+  const wheel = document.getElementById("wheel");
   const rotor = document.getElementById("wheel-rotor");
   const list = document.getElementById("option-list");
   const spinButton = document.getElementById("spin-button");
@@ -13,15 +23,35 @@
   const resultValue = document.getElementById("result-value");
   const historyList = document.getElementById("history-list");
   const emptyHistory = document.getElementById("empty-history");
+  const historyCard = document.getElementById("history-card");
+  const historyEnabled = document.getElementById("history-enabled");
+  const clearHistoryOnReset = document.getElementById("clear-history-on-reset");
   const removeWinner = document.getElementById("remove-winner");
+  const needleWobble = document.getElementById("needle-wobble");
+  const wheelCard = document.querySelector(".wheel-card");
+  const speedButtons = document.querySelectorAll(".speed-button");
   const spinHint = document.getElementById("spin-hint");
   const optionCount = document.getElementById("option-count");
+  const bulkOptions = document.getElementById("bulk-options");
+  const bulkAddButton = document.getElementById("bulk-add");
+  const optionsMessage = document.getElementById("options-message");
+  const shuffleButton = document.getElementById("shuffle-options");
+  const removeDuplicatesButton = document.getElementById("remove-duplicates");
+  const sortButton = document.getElementById("sort-options");
+  const clearOptionsButton = document.getElementById("clear-options");
+  const resetSettingsButton = document.getElementById("reset-settings");
+  const imageButton = document.getElementById("save-image");
+  const videoButton = document.getElementById("save-video");
+  const exportProgress = document.getElementById("export-progress");
+  const exportMessage = document.getElementById("export-message");
   const optionsCard = document.getElementById("options-card");
   const editToggle = document.getElementById("edit-toggle");
+  const workspace = document.querySelector(".workspace");
 
   let state = loadState();
   let rotation = 0;
   let spinning = false;
+  let exporting = "";
 
   function loadState() {
     try {
@@ -30,15 +60,19 @@
         return {
           options: saved.options.filter(value => typeof value === "string").slice(0, MAX_OPTIONS).map(value => value.slice(0, 32)),
           history: Array.isArray(saved.history)
-            ? saved.history.filter(item => item && typeof item.value === "string").slice(0, MAX_HISTORY)
+            ? saved.history.filter(item => item && typeof item.value === "string").slice(0, 8)
             : [],
+          historyEnabled: saved.historyEnabled === true,
+          clearHistoryOnReset: saved.clearHistoryOnReset !== false,
+          spinSpeed: ["slow", "normal", "fast", "instant"].includes(saved.spinSpeed) ? saved.spinSpeed : "normal",
+          needleWobble: saved.needleWobble === true,
           removeWinner: saved.removeWinner === true
         };
       }
     } catch (error) {
       console.warn("ルーレットの保存データを読み込めませんでした。", error);
     }
-    return { options: ["ランチ", "カフェ", "おうち", "おでかけ", "おまかせ", "休憩"], history: [], removeWinner: false };
+    return { options: [...DEFAULT_OPTIONS], history: [], historyEnabled: false, clearHistoryOnReset: true, spinSpeed: "normal", needleWobble: true, removeWinner: false };
   }
 
   function saveState() {
@@ -47,6 +81,194 @@
     } catch (error) {
       console.warn("ルーレットの内容を保存できませんでした。", error);
       spinHint.textContent = "保存できませんでした。ブラウザーの空き容量をご確認ください。";
+    }
+  }
+
+  function createFilenameBase() {
+    const now = new Date();
+    const pad = value => String(value).padStart(2, "0");
+    return `Roulette-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+  }
+
+  function createWheelImageSource() {
+    const imageSvg = wheel.cloneNode(true);
+    const imageRotor = imageSvg.querySelector("#wheel-rotor");
+    imageSvg.setAttribute("xmlns", svgNS);
+    imageSvg.setAttribute("width", "500");
+    imageSvg.setAttribute("height", "500");
+    imageRotor.removeAttribute("style");
+    imageRotor.removeAttribute("transform");
+    return new Blob([new XMLSerializer().serializeToString(imageSvg)], { type: "image/svg+xml;charset=utf-8" });
+  }
+
+  async function loadWheelImage() {
+    const sourceUrl = URL.createObjectURL(createWheelImageSource());
+    const image = new Image();
+    try {
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("ルーレット画像を読み込めませんでした。"));
+        image.src = sourceUrl;
+      });
+      return image;
+    } finally {
+      URL.revokeObjectURL(sourceUrl);
+    }
+  }
+
+  function createExportCanvas() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 650;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("画像を書き出すためのCanvasを利用できません。");
+    return { canvas, context };
+  }
+
+  function drawExportFrame(context, image, angle, result = "") {
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, 600, 650);
+    context.fillStyle = "#45464a";
+    context.font = '700 24px "Noto Sans JP", sans-serif';
+    context.textAlign = "center";
+    context.fillText("ルーレット", 300, 34);
+
+    context.save();
+    context.translate(300, 310);
+    context.rotate(angle * Math.PI / 180);
+    context.drawImage(image, -250, -250, 500, 500);
+    context.restore();
+
+    context.save();
+    context.beginPath();
+    context.arc(300, 310, 238, 0, Math.PI * 2);
+    context.strokeStyle = "#d9e0e8";
+    context.lineWidth = 4;
+    context.stroke();
+    context.restore();
+
+    context.save();
+    context.shadowColor = "rgba(0, 0, 0, .28)";
+    context.shadowBlur = 5;
+    context.fillStyle = "#168fe2";
+    context.beginPath();
+    context.moveTo(300, 98);
+    context.lineTo(284, 59);
+    context.lineTo(316, 59);
+    context.closePath();
+    context.fill();
+    context.lineWidth = 2;
+    context.strokeStyle = "#fff";
+    context.stroke();
+    context.restore();
+
+    if (result) {
+      context.fillStyle = "#45464a";
+      context.font = '600 19px "Noto Sans JP", sans-serif';
+      context.fillText(`結果：${result}`, 300, 610, 560);
+    }
+  }
+
+  function createCanvasBlob(canvas, type) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error("ファイルを作成できませんでした。"));
+      }, type);
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function getSupportedVideoFormats() {
+    if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") return [];
+    return VIDEO_FORMATS.filter(format => MediaRecorder.isTypeSupported(format.mimeType));
+  }
+
+  function supportsVideoExport() {
+    return typeof HTMLCanvasElement !== "undefined"
+      && typeof HTMLCanvasElement.prototype.captureStream === "function"
+      && getSupportedVideoFormats().length > 0;
+  }
+
+  async function createWheelVideo(onProgress) {
+    if (!supportsVideoExport()) throw new Error("このブラウザーは動画保存に対応していません。");
+    if (state.options.length < 2) throw new Error("動画を作るには候補を2つ以上追加してください。");
+
+    const image = await loadWheelImage();
+    const { canvas, context } = createExportCanvas();
+    const stream = canvas.captureStream(30);
+    let recorder;
+    let videoFormat;
+    for (const format of getSupportedVideoFormats()) {
+      try {
+        recorder = new MediaRecorder(stream, { mimeType: format.mimeType });
+        videoFormat = format;
+        break;
+      } catch (error) {
+        console.warn(`${format.label}形式で録画を開始できませんでした。`, error);
+      }
+    }
+    if (!recorder || !videoFormat) {
+      stream.getTracks().forEach(track => track.stop());
+      throw new Error("このブラウザーで動画を作成できませんでした。");
+    }
+    const chunks = [];
+    let recordingError = null;
+    let animationFrame = 0;
+    const recording = new Promise(resolve => {
+      recorder.ondataavailable = event => {
+        if (event.data.size) chunks.push(event.data);
+      };
+      recorder.onerror = event => {
+        recordingError = event.error || new Error("動画を録画できませんでした。");
+        resolve(null);
+      };
+      recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || videoFormat.mimeType }));
+    });
+
+    const winnerIndex = Math.floor(Math.random() * state.options.length);
+    const winner = state.options[winnerIndex];
+    const startAngle = ((rotation % 360) + 360) % 360;
+    const step = 360 / state.options.length;
+    const targetAngle = (360 - ((winnerIndex + 0.5) * step % 360)) % 360;
+    const adjustment = (targetAngle - startAngle + 360) % 360;
+    const endAngle = startAngle + 360 * 6 + adjustment;
+    const duration = state.spinSpeed === "instant" ? 1400 : SPIN_DURATIONS[state.spinSpeed];
+
+    try {
+      drawExportFrame(context, image, startAngle);
+      recorder.start();
+      await new Promise(resolve => {
+        const startedAt = performance.now();
+        function renderFrame(now) {
+          const progress = Math.min((now - startedAt) / duration, 1);
+          const easedProgress = 1 - Math.pow(1 - progress, 3);
+          onProgress(Math.round(progress * 100));
+          drawExportFrame(context, image, startAngle + (endAngle - startAngle) * easedProgress, progress === 1 ? winner : "");
+          if (progress < 1) animationFrame = requestAnimationFrame(renderFrame);
+          else resolve();
+        }
+        animationFrame = requestAnimationFrame(renderFrame);
+      });
+      await new Promise(resolve => window.setTimeout(resolve, 700));
+      if (recorder.state !== "inactive") recorder.stop();
+      const blob = await recording;
+      if (!blob) throw recordingError || new Error("動画を録画できませんでした。");
+      return { blob, format: videoFormat };
+    } finally {
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      if (recorder.state !== "inactive") recorder.stop();
+      stream.getTracks().forEach(track => track.stop());
     }
   }
 
@@ -108,6 +330,7 @@
   }
 
   function renderOptions() {
+    const controlsDisabled = spinning || exporting !== "";
     list.replaceChildren();
     state.options.forEach((value, index) => {
       const item = document.createElement("li");
@@ -122,7 +345,7 @@
       input.type = "text";
       input.maxLength = 32;
       input.value = value;
-      input.disabled = spinning;
+      input.disabled = controlsDisabled;
       input.setAttribute("aria-label", `選択肢 ${index + 1}`);
       input.addEventListener("input", () => {
         state.options[index] = input.value;
@@ -143,7 +366,7 @@
       remove.type = "button";
       remove.setAttribute("aria-label", `${value || `選択肢 ${index + 1}`}を削除`);
       remove.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">close</span>';
-      remove.disabled = spinning;
+      remove.disabled = controlsDisabled;
       remove.addEventListener("click", () => {
         state.options.splice(index, 1);
         render();
@@ -153,7 +376,41 @@
     });
 
     optionCount.textContent = `${state.options.length} 個`;
-    addButton.disabled = spinning || state.options.length >= MAX_OPTIONS;
+    addButton.disabled = controlsDisabled || state.options.length >= MAX_OPTIONS;
+    bulkOptions.disabled = controlsDisabled;
+    bulkAddButton.disabled = controlsDisabled || state.options.length >= MAX_OPTIONS;
+    shuffleButton.disabled = controlsDisabled || state.options.length < 2;
+    removeDuplicatesButton.disabled = controlsDisabled || state.options.length < 2;
+    sortButton.disabled = controlsDisabled || state.options.length < 2;
+    clearOptionsButton.disabled = controlsDisabled || state.options.length === 0;
+    resetSettingsButton.disabled = controlsDisabled;
+    const hasResult = resultValue.textContent !== "まだ決まっていません";
+    imageButton.disabled = controlsDisabled || !hasResult;
+    videoButton.disabled = controlsDisabled || !hasResult || state.options.length < 2 || !supportsVideoExport();
+    imageButton.textContent = spinning ? "回転中…" : exporting === "image" ? "作成中…" : "画像にする";
+    videoButton.textContent = spinning ? "回転中…" : exporting === "video" ? "作成中…" : "動画にする";
+  }
+
+  function render() {
+    renderOptions();
+    renderWheel();
+    removeWinner.checked = state.removeWinner;
+    needleWobble.checked = state.needleWobble;
+    wheelCard.classList.toggle("wobble-enabled", state.needleWobble);
+    speedButtons.forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.speed === state.spinSpeed));
+    });
+    historyEnabled.checked = state.historyEnabled;
+    clearHistoryOnReset.checked = state.clearHistoryOnReset;
+    historyCard.hidden = !state.historyEnabled;
+    renderHistory();
+    spinButton.disabled = spinning || exporting !== "" || state.options.length < 2;
+    const spinLabel = spinButton.querySelector("span:last-child");
+    spinLabel.textContent = spinning ? "回転中" : state.options.length < 2 ? "候補不足" : resultValue.textContent === "まだ決まっていません" ? "回す" : "もう一度";
+    spinButton.setAttribute("aria-label", spinning ? "ルーレットが回転中です" : state.options.length < 2 ? "候補を2つ以上追加してください" : resultValue.textContent === "まだ決まっていません" ? "ルーレットを回す" : "もう一度ルーレットを回す");
+    if (!spinning && state.options.length < 2) spinHint.textContent = "回すには選択肢を2つ以上追加してください";
+    else if (!spinning) spinHint.textContent = "ボタンを押してスタート";
+    saveState();
   }
 
   function renderHistory() {
@@ -174,23 +431,13 @@
     document.getElementById("clear-history").disabled = state.history.length === 0;
   }
 
-  function render() {
-    renderOptions();
-    renderWheel();
-    renderHistory();
-    removeWinner.checked = state.removeWinner;
-    spinButton.disabled = spinning || state.options.length < 2;
-    if (!spinning && state.options.length < 2) spinHint.textContent = "回すには選択肢を2つ以上追加してください";
-    else if (!spinning) spinHint.textContent = "ボタンを押してスタート";
-    saveState();
-  }
-
   function spin() {
     if (spinning || state.options.length < 2) return;
     spinning = true;
     spinButton.disabled = true;
-    spinButton.querySelector("span:last-child").textContent = "WAIT";
-    spinHint.textContent = "どれに決まるかな？";
+    spinButton.querySelector("span:last-child").textContent = "回転中";
+    spinButton.setAttribute("aria-label", "ルーレットが回転中です");
+    spinHint.textContent = "";
     renderOptions();
 
     const winnerIndex = Math.floor(Math.random() * state.options.length);
@@ -198,22 +445,35 @@
     const targetAngle = (360 - ((winnerIndex + 0.5) * step % 360)) % 360;
     const currentAngle = ((rotation % 360) + 360) % 360;
     const adjustment = (targetAngle - currentAngle + 360) % 360;
+
+    if (state.spinSpeed === "instant") {
+      rotation += adjustment;
+      rotor.style.transition = "none";
+      rotor.style.transform = `rotate(${rotation}deg)`;
+      finishSpin(winnerIndex);
+      return;
+    }
+
+    wheelCard.classList.add("is-spinning");
     rotation += 360 * 6 + adjustment;
-    rotor.style.transition = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "transform 300ms ease-out"
-      : "transform 5.2s cubic-bezier(.12,.72,.08,1)";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reducedMotion ? 300 : SPIN_DURATIONS[state.spinSpeed];
+    rotor.style.transition = `transform ${duration}ms cubic-bezier(.12,.72,.08,1)`;
     rotor.style.transform = `rotate(${rotation}deg)`;
-    window.setTimeout(() => {
-      const winner = state.options[winnerIndex];
-      resultValue.textContent = winner;
+    window.setTimeout(() => finishSpin(winnerIndex), duration + 100);
+  }
+
+  function finishSpin(winnerIndex) {
+    const winner = state.options[winnerIndex];
+    resultValue.textContent = winner;
+    if (state.historyEnabled) {
       state.history.unshift({ value: winner, time: Date.now() });
-      state.history = state.history.slice(0, MAX_HISTORY);
-      if (state.removeWinner) state.options.splice(winnerIndex, 1);
-      spinning = false;
-      spinButton.querySelector("span:last-child").textContent = "AGAIN";
-      spinButton.setAttribute("aria-label", "もう一度ルーレットを回す");
-      render();
-    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 340 : 5300);
+      state.history = state.history.slice(0, 8);
+    }
+    if (state.removeWinner) state.options.splice(winnerIndex, 1);
+    wheelCard.classList.remove("is-spinning");
+    spinning = false;
+    render();
   }
 
   addButton.addEventListener("click", () => {
@@ -225,9 +485,83 @@
     inputs[inputs.length - 1]?.select();
   });
 
+  bulkAddButton.addEventListener("click", () => {
+    const entries = bulkOptions.value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+    if (!entries.length) {
+      optionsMessage.textContent = "候補を1行に1つずつ入力してください。";
+      return;
+    }
+    const availableSlots = MAX_OPTIONS - state.options.length;
+    const additions = entries.slice(0, availableSlots).map(value => value.slice(0, MAX_OPTION_LENGTH));
+    state.options.push(...additions);
+    bulkOptions.value = "";
+    render();
+    const skipped = entries.length - additions.length;
+    const shortened = entries.slice(0, additions.length).filter(value => value.length > MAX_OPTION_LENGTH).length;
+    const notes = [];
+    if (skipped) notes.push(`${skipped}件は上限のため追加されませんでした`);
+    if (shortened) notes.push(`${shortened}件は32文字までに短縮しました`);
+    optionsMessage.textContent = `${additions.length}件追加しました${notes.length ? `（${notes.join("、")}）` : ""}。`;
+  });
+
+  shuffleButton.addEventListener("click", () => {
+    for (let index = state.options.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [state.options[index], state.options[swapIndex]] = [state.options[swapIndex], state.options[index]];
+    }
+    optionsMessage.textContent = "候補をシャッフルしました。";
+    render();
+  });
+
+  removeDuplicatesButton.addEventListener("click", () => {
+    const originalCount = state.options.length;
+    const uniqueOptions = [];
+    const seen = new Set();
+    state.options.forEach(value => {
+      const normalized = value.trim();
+      if (normalized && !seen.has(normalized)) {
+        seen.add(normalized);
+        uniqueOptions.push(normalized);
+      }
+    });
+    state.options = uniqueOptions;
+    optionsMessage.textContent = `${originalCount - uniqueOptions.length}件の重複・空欄を削除しました。`;
+    render();
+  });
+
+  sortButton.addEventListener("click", () => {
+    const japaneseOrder = new Intl.Collator("ja", { numeric: true, sensitivity: "base" });
+    state.options.sort((left, right) => japaneseOrder.compare(left, right));
+    optionsMessage.textContent = "候補を並び替えました。";
+    render();
+  });
+
+  clearOptionsButton.addEventListener("click", () => {
+    state.options = [];
+    resultValue.textContent = "まだ決まっていません";
+    optionsMessage.textContent = "候補をすべて削除しました。";
+    render();
+  });
+
+  resetSettingsButton.addEventListener("click", () => {
+    state.options = [...DEFAULT_OPTIONS];
+    if (state.clearHistoryOnReset) state.history = [];
+    state.historyEnabled = false;
+    state.spinSpeed = "normal";
+    state.needleWobble = true;
+    state.removeWinner = false;
+    resultValue.textContent = "まだ決まっていません";
+    bulkOptions.value = "";
+    optionsMessage.textContent = state.clearHistoryOnReset
+      ? "候補・設定・履歴を初期値に戻しました。"
+      : "候補と設定を初期値に戻し、履歴は保持しました。";
+    render();
+  });
+
   spinButton.addEventListener("click", spin);
   editToggle.addEventListener("click", () => {
     const isOpen = optionsCard.classList.toggle("is-open");
+    workspace.classList.toggle("is-edit-open", isOpen);
     editToggle.setAttribute("aria-expanded", String(isOpen));
     editToggle.setAttribute("aria-label", isOpen ? "編集を閉じる" : "選択肢を編集");
     editToggle.querySelector(".material-symbols-rounded").textContent = isOpen ? "close" : "edit";
@@ -239,11 +573,97 @@
     saveState();
   });
 
+  needleWobble.addEventListener("change", () => {
+    state.needleWobble = needleWobble.checked;
+    wheelCard.classList.toggle("wobble-enabled", state.needleWobble);
+    saveState();
+  });
+
+  speedButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      state.spinSpeed = button.dataset.speed;
+      speedButtons.forEach(speedButton => {
+        speedButton.setAttribute("aria-pressed", String(speedButton === button));
+      });
+      saveState();
+    });
+  });
+
+  historyEnabled.addEventListener("change", () => {
+    state.historyEnabled = historyEnabled.checked;
+    historyCard.hidden = !state.historyEnabled;
+    renderHistory();
+    saveState();
+  });
+
+  clearHistoryOnReset.addEventListener("change", () => {
+    state.clearHistoryOnReset = clearHistoryOnReset.checked;
+    saveState();
+  });
+
   document.getElementById("clear-history").addEventListener("click", () => {
     state.history = [];
     renderHistory();
     saveState();
   });
+
+  imageButton.addEventListener("click", async () => {
+    if (spinning || exporting) return;
+    exporting = "image";
+    exportProgress.hidden = false;
+    exportProgress.value = 5;
+    renderOptions();
+    exportMessage.textContent = "画像を作成しています…";
+    try {
+      const image = await loadWheelImage();
+      exportProgress.value = 40;
+      const { canvas, context } = createExportCanvas();
+      const result = resultValue.textContent === "まだ決まっていません" ? "" : resultValue.textContent;
+      drawExportFrame(context, image, rotation, result);
+      exportProgress.value = 70;
+      const blob = await createCanvasBlob(canvas, "image/png");
+      exportProgress.value = 95;
+      const filename = `${createFilenameBase()}.png`;
+      downloadBlob(blob, filename);
+      exportProgress.value = 100;
+      exportMessage.textContent = `画像を保存しました（${filename}）。`;
+    } catch (error) {
+      console.error("ルーレット画像を保存できませんでした。", error);
+      exportMessage.textContent = "画像を作成できませんでした。";
+    } finally {
+      exporting = "";
+      renderOptions();
+    }
+  });
+
+  videoButton.addEventListener("click", async () => {
+    if (spinning || exporting) return;
+    exporting = "video";
+    exportProgress.hidden = false;
+    exportProgress.value = 0;
+    renderOptions();
+    exportMessage.textContent = "動画を作成しています…";
+    try {
+      const { blob, format } = await createWheelVideo(progress => {
+        exportProgress.value = progress;
+      });
+      const filename = `${createFilenameBase()}.${format.extension}`;
+      downloadBlob(blob, filename);
+      exportMessage.textContent = format.extension === "mp4"
+        ? `MP4動画を保存しました（${filename}）。`
+        : `MP4非対応のためWebM形式で保存しました（${filename}）。`;
+    } catch (error) {
+      console.error("ルーレット動画を保存できませんでした。", error);
+      exportMessage.textContent = error instanceof Error ? error.message : "動画を作成できませんでした。";
+    } finally {
+      exporting = "";
+      renderOptions();
+    }
+  });
+
+  if (!supportsVideoExport()) {
+    exportMessage.textContent = "このブラウザーでは動画保存に対応していません。";
+  }
 
   document.getElementById("year").textContent = new Date().getFullYear();
   rotor.style.transform = "rotate(0deg)";
