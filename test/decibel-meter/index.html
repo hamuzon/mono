@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="マイクで周囲の音量を測れる、シンプルなデシベルメーター。">
+  <!-- <link rel="canonical" href="https://mono.hamusata.f5.si/decibel-meter/"> -->
+  <!--
+  <meta property="og:title" content="デシベル測定 / Decibel Meter">
+  <meta property="og:description" content="マイクで周囲の音量を測れる、シンプルなデシベルメーター。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Code Storage Site">
+  <meta property="og:url" content="https://mono.hamusata.f5.si/decibel-meter/">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>デシベル測定 / Decibel Meter @hamusata</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon material-symbols-rounded" aria-hidden="true">graphic_eq</span>
+      <div class="brand-text">
+        <h1>デシベル測定</h1>
+        <p>SOUND LEVEL METER</p>
+      </div>
+    </div>
+    <button class="settings-button" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">
+      <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+      設定
+    </button>
+  </header>
+
+  <main class="main">
+    <section class="settings-card" id="settings-panel" aria-labelledby="settings-title" hidden>
+      <div class="settings-head">
+        <h2 id="settings-title">マイク設定</h2>
+        <div class="settings-actions">
+          <button class="text-button" id="settings-reset" type="button">リセット</button>
+          <button class="text-button" id="settings-close" type="button">閉じる</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-row">
+          <label class="setting-label" for="calibration">表示の補正</label>
+          <div class="range-control">
+            <input id="calibration" type="range" min="50" max="130" step="0.5" value="90">
+            <output id="calibration-value" for="calibration">90.0 dB</output>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-row">
+          <span class="setting-label" id="weighting-label">周波数特性</span>
+          <div class="option-group" role="group" aria-labelledby="weighting-label">
+            <button class="option-button" type="button" data-weighting="Z" aria-pressed="true">フラット</button>
+            <button class="option-button" type="button" data-weighting="A" aria-pressed="false">聴感</button>
+            <button class="option-button" type="button" data-weighting="C" aria-pressed="false">低音</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-row">
+          <span class="setting-label" id="quality-label">音品質</span>
+          <div class="option-group" role="group" aria-labelledby="quality-label">
+            <button class="option-button" type="button" data-quality="low" aria-pressed="false">低品質</button>
+            <button class="option-button" type="button" data-quality="normal" aria-pressed="true">標準</button>
+            <button class="option-button" type="button" data-quality="high" aria-pressed="false">高品質</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-row">
+          <span class="setting-label" id="gain-label">音増幅</span>
+          <div class="option-group" role="group" aria-labelledby="gain-label">
+            <button class="option-button" type="button" data-gain="min" aria-pressed="false">最小</button>
+            <button class="option-button" type="button" data-gain="mid" aria-pressed="false">中間</button>
+            <button class="option-button" type="button" data-gain="normal" aria-pressed="true">標準</button>
+            <button class="option-button" type="button" data-gain="max" aria-pressed="false">最大</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-row">
+          <span class="setting-label" id="hz-label">Hz範囲</span>
+          <div class="option-group" role="group" aria-labelledby="hz-label">
+            <button class="option-button" type="button" data-hz="min" aria-pressed="false">最小</button>
+            <button class="option-button" type="button" data-hz="mid" aria-pressed="false">中間</button>
+            <button class="option-button" type="button" data-hz="normal" aria-pressed="true">標準</button>
+            <button class="option-button" type="button" data-hz="max" aria-pressed="false">最大</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-row">
+          <span class="setting-label" id="flow-label">流速度</span>
+          <div class="option-group" role="group" aria-labelledby="flow-label">
+            <button class="option-button" type="button" data-flow="slow" aria-pressed="false">遅い</button>
+            <button class="option-button" type="button" data-flow="mid" aria-pressed="false">中間</button>
+            <button class="option-button" type="button" data-flow="normal" aria-pressed="true">標準</button>
+            <button class="option-button" type="button" data-flow="fast" aria-pressed="false">速い</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <button class="start-button" id="start-button" type="button">
+      <span class="material-symbols-rounded" id="start-icon" aria-hidden="true">mic</span>
+      <span id="start-label">測定を開始</span>
+    </button>
+    <p class="status-line" id="status-line" role="status" aria-live="polite">停止中</p>
+
+    <section class="meter-card" aria-label="音量メーター">
+      <div class="card-top">
+        <p class="readout-label">現在の音量 <span>推定値</span></p>
+        <span class="weight-badge" id="weight-label">フラット</span>
+      </div>
+
+      <div class="readout-row">
+        <p class="readout-value"><span id="db-value">0.0</span><span class="readout-unit">dB</span></p>
+        <div class="max-readout">
+          <p><span class="max-label">MAX</span> <strong id="max-value">0.0</strong> <span>dB</span></p>
+          <button class="reset-max" id="reset-max" type="button">リセット</button>
+        </div>
+      </div>
+
+      <div class="level-bar" id="level-bar" role="progressbar" aria-label="音量レベル" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0">
+        <div class="level-fill" id="level-fill"></div>
+      </div>
+      <div class="scale" aria-hidden="true">
+        <span>0</span><span>30</span><span>60</span><span>90</span><span>120</span>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="level-chart" role="img" aria-label="直近60秒の音量の推移"></canvas>
+        <p class="chart-message" id="panel-message">音量測定を開始してください</p>
+      </div>
+      <div class="chart-axis" aria-hidden="true"><span>-60秒</span><span>-30秒</span><span>現在</span></div>
+    </section>
+
+    <footer class="footer">
+      <p>&copy; 2026 <a href="https://hamusata.f5.si" target="_blank" rel="noopener noreferrer">@hamusata</a></p>
+    </footer>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
