@@ -82,6 +82,11 @@
       "url": "/decibel-meter/"
     },
     {
+      "title": "電光掲示板 / LED Message Board",
+      "text": "文字を流して光らせる、ブラウザで動く電光掲示板 🟠 / A glowing LED message board that runs in your browser.",
+      "url": "/led-board/"
+    },
+    {
       "title": "Test Lab",
       "text": "テスト・実験・動作確認に使用するサイトです。 / This site is used for testing, experiments, and development.",
       "url": "https://test-lab.hamusata.f5.si/"

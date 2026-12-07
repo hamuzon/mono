@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7fa">
+  <meta name="description" content="文字や画像を流して光らせる、ブラウザで動く電光掲示板。フォント・色・速さ・ドットの大きさを自由に変えられます。">
+  <link rel="canonical" href="https://mono.hamusata.f5.si/led-board/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&family=Noto+Sans+JP:wght@400;500;700;900&family=Potta+One&display=swap" rel="stylesheet">
+  <title>電光掲示板 / LED Message Board @hamusata</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="intro">
+      <p class="eyebrow">
+        <span class="material-symbols-rounded" aria-hidden="true">light_mode</span>
+        LED MESSAGE BOARD
+      </p>
+      <h1>
+        <span class="material-symbols-rounded" aria-hidden="true">flare</span>
+        電光掲示板
+      </h1>
+    </header>
+
+    <main>
+      <section class="board-shell" id="board-shell">
+        <div class="board" id="board" role="img" aria-label="電光掲示板">
+          <canvas class="led-glow" id="led-glow" aria-hidden="true"></canvas>
+          <canvas class="led-surface" id="led" aria-hidden="true"></canvas>
+          <p class="board-hint" id="board-hint" aria-hidden="true">下の入力欄にメッセージを入力</p>
+        </div>
+        <div class="board-meta">
+          <span class="status" id="board-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">表示中</span>
+          </span>
+          <span class="dot-count" id="board-size">-- × -- dots</span>
+        </div>
+        <div class="fullscreen-ui" id="fullscreen-ui">
+          <div class="fs-panel">
+            <div class="fs-actions">
+              <button class="fs-action" id="fs-play" type="button">
+                <span class="material-symbols-rounded" id="fs-play-icon" aria-hidden="true">pause</span>
+                <span id="fs-play-label">一時停止</span>
+              </button>
+              <button class="fs-action" id="fs-settings" type="button">
+                <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+                <span>設定</span>
+              </button>
+              <button class="fs-action fs-exit" id="exit-fullscreen" type="button">
+                <span class="material-symbols-rounded" aria-hidden="true">fullscreen_exit</span>
+                <span>終了</span>
+              </button>
+            </div>
+            <div class="fs-ranges">
+              <label class="fs-range">
+                <span>速さ</span>
+                <input type="range" id="fs-speed" min="4" max="70" step="1" value="24">
+              </label>
+              <label class="fs-range">
+                <span>明るさ</span>
+                <input type="range" id="fs-brightness" min="30" max="150" step="5" value="100">
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel" data-source="text" aria-label="掲示板の設定">
+        <div class="panel-heading">
+          <h2>表示の設定</h2>
+          <div class="source-tabs" id="source-tabs" role="group" aria-label="表示する素材">
+            <button type="button" data-source="text" aria-pressed="true">テキスト</button>
+            <button type="button" data-source="image" aria-pressed="false">画像</button>
+          </div>
+        </div>
+
+        <div class="field field-wide text-only">
+          <label class="field-label" for="message">メッセージ</label>
+          <textarea class="message" id="message" rows="2" maxlength="200" spellcheck="false" placeholder="表示したい文字を入力（改行はスペースになります）"></textarea>
+          <div class="presets" id="presets" aria-label="定型文">
+            <button type="button" data-text="ようこそ 電光掲示板へ">ようこそ</button>
+            <button type="button" data-text="本日もご利用ありがとうございます">ありがとう</button>
+            <button type="button" data-text="只今より開演いたします">開演</button>
+            <button type="button" data-text="本日は休業日です">休業</button>
+            <button type="button" data-text="SOLD OUT">SOLD OUT</button>
+            <button type="button" data-text="本日も営業中です">営業中</button>
+          </div>
+        </div>
+
+        <div class="field field-wide image-only">
+          <span class="field-label">画像</span>
+          <div class="image-drop" id="image-drop">
+            <input class="image-input" id="image-input" type="file" accept="image/*" hidden>
+            <button class="image-pick" id="image-pick" type="button">
+              <span class="material-symbols-rounded" aria-hidden="true">add_photo_alternate</span>
+              <span>画像を選択</span>
+            </button>
+            <div class="image-preview" id="image-preview" hidden>
+              <img class="image-thumb" id="image-thumb" alt="選択した画像のプレビュー">
+              <div class="image-info">
+                <span class="image-name" id="image-name"></span>
+                <span class="image-dims" id="image-dims"></span>
+              </div>
+              <button class="image-remove" id="image-remove" type="button" aria-label="画像を削除">
+                <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+              </button>
+            </div>
+            <p class="image-note">ここに画像をドロップすることもできます</p>
+          </div>
+          <label class="toggle-row">
+            <input class="toggle-input" id="image-color" type="checkbox" checked>
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span class="toggle-copy">
+              <span class="toggle-title">画像の色をそのまま使う</span>
+              <span class="toggle-description">オフにすると文字色で単色表示します</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="field field-wide">
+          <div class="color-head">
+            <span class="field-label" id="color-label">文字の色</span>
+            <label class="bg-color-wrap" for="bg-color">
+              <span class="field-label">背景色</span>
+              <input class="bg-color" id="bg-color" type="color" value="#04050a">
+            </label>
+          </div>
+          <div class="swatches" id="color-swatches" role="group" aria-labelledby="color-label">
+            <button class="swatch" type="button" data-color="#ff8a3d" style="--c:#ff8a3d" aria-label="オレンジ" aria-pressed="true"></button>
+            <button class="swatch" type="button" data-color="#ffb020" style="--c:#ffb020" aria-label="アンバー" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#ff3b30" style="--c:#ff3b30" aria-label="レッド" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#3dff8a" style="--c:#3dff8a" aria-label="グリーン" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#2ee6ff" style="--c:#2ee6ff" aria-label="シアン" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#4f7cff" style="--c:#4f7cff" aria-label="ブルー" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#c86bff" style="--c:#c86bff" aria-label="パープル" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#ff4fa3" style="--c:#ff4fa3" aria-label="ピンク" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#f4f6fb" style="--c:#f4f6fb" aria-label="ホワイト" aria-pressed="false"></button>
+            <button class="swatch swatch-rainbow" type="button" id="rainbow-toggle" aria-label="レインボー" aria-pressed="false"></button>
+            <input class="custom-color" type="color" id="color-input" value="#ff8a3d" aria-label="自由な色を選ぶ">
+          </div>
+        </div>
+
+        <div class="field text-only">
+          <label class="field-label" for="font-select">フォント</label>
+          <select class="select" id="font-select"></select>
+          <input class="text-input custom-font" id="custom-font" type="text" maxlength="60" placeholder="Google Fonts 名または端末のフォント名" hidden>
+          <p class="font-preview" id="font-preview" aria-hidden="true">あアA 電光掲示板 0123</p>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="style-label">表示スタイル</span>
+          <div class="segmented segmented-2" id="styles" role="group" aria-labelledby="style-label">
+            <button type="button" data-style="dot" aria-pressed="true">LEDドット</button>
+            <button type="button" data-style="plain" aria-pressed="false">なめらか</button>
+          </div>
+        </div>
+
+        <div class="field mode-field">
+          <span class="field-label" id="mode-label">表示モード</span>
+          <div class="segmented" id="modes" role="group" aria-labelledby="mode-label">
+            <button type="button" data-mode="scroll" aria-pressed="true">流れる</button>
+            <button type="button" data-mode="static" aria-pressed="false">固定</button>
+            <button type="button" data-mode="blink" aria-pressed="false">点滅</button>
+            <button type="button" data-mode="typewriter" aria-pressed="false">一文字</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="range-head">
+            <label class="field-label" for="speed">流れる速さ</label>
+            <output class="range-value" id="speed-out" for="speed">24</output>
+          </div>
+          <input type="range" id="speed" min="4" max="70" step="1" value="24">
+        </div>
+
+        <div class="field">
+          <div class="range-head">
+            <label class="field-label" for="scale">大きさ</label>
+            <output class="range-value" id="scale-out" for="scale">72%</output>
+          </div>
+          <input type="range" id="scale" min="40" max="100" step="1" value="72">
+        </div>
+
+        <div class="field">
+          <div class="range-head">
+            <label class="field-label" for="pitch">ドットの大きさ</label>
+            <output class="range-value" id="pitch-out" for="pitch">8px</output>
+          </div>
+          <input type="range" id="pitch" min="5" max="12" step="1" value="8">
+        </div>
+
+        <div class="field">
+          <div class="range-head">
+            <label class="field-label" for="brightness">明るさ</label>
+            <output class="range-value" id="brightness-out" for="brightness">100%</output>
+          </div>
+          <input type="range" id="brightness" min="30" max="150" step="5" value="100">
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="play-toggle" type="button">
+            <span class="material-symbols-rounded" id="play-icon" aria-hidden="true">pause</span>
+            <span id="play-label">一時停止</span>
+          </button>
+          <button class="ghost" id="fullscreen-toggle" type="button">
+            <span class="material-symbols-rounded" id="fullscreen-icon" aria-hidden="true">fullscreen</span>
+            <span id="fullscreen-label">全画面</span>
+          </button>
+          <button class="ghost" id="reset-button" type="button">
+            <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>
+            リセット
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>&copy; <span id="year">2026</span></span>
+      <a href="https://hamusata.f5.si" target="_blank" rel="noopener">hamusata</a>
+    </footer>
+  </div>
+
+  <noscript>
+    <p class="noscript">このページの電光掲示板を表示するには JavaScript を有効にしてください。</p>
+  </noscript>
+
+  <script src="./script.js"></script>
+</body>
+</html>
