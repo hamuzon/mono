@@ -61,8 +61,8 @@
     rainbow: false,
     style: 'dot',
     mode: 'scroll',
-    speed: 24,
-    scale: 0.72,
+    speed: 30,
+    scale: 0.7,
     pitch: 8,
     brightness: 1,
     running: true,
@@ -174,8 +174,8 @@
     next.rainbow = Boolean(next.rainbow);
     next.style = next.style === 'plain' ? 'plain' : 'dot';
     next.mode = MODES.includes(next.mode) ? next.mode : DEFAULTS.mode;
-    next.speed = clamp(Number(next.speed) || DEFAULTS.speed, 4, 70);
-    next.scale = clamp(Number(next.scale) || DEFAULTS.scale, 0.4, 1);
+    next.speed = Math.round(clamp(Number(next.speed) || DEFAULTS.speed, 5, 70) / 5) * 5;
+    next.scale = Math.round(clamp(Number(next.scale) || DEFAULTS.scale, 0.4, 1) * 20) / 20;
     next.pitch = clamp(Number(next.pitch) || DEFAULTS.pitch, 5, 12);
     next.brightness = clamp(Number(next.brightness) || DEFAULTS.brightness, 0.3, 1.5);
     next.running = next.running !== false;
