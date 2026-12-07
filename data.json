@@ -80,6 +80,11 @@
       "title": "ルーレット / Roulette",
       "text": "候補を自由に編集して回せるルーレット / A customizable roulette wheel with editable options",
       "url": "/roulette/"
+    },
+    {
+      "title": "デシベル測定 / Decibel Meter",
+      "text": "マイクで周囲の音量を測れるデシベルメーター。 / A decibel meter using your microphone.",
+      "url": "/decibel-meter/"
     }
   ]
 }
