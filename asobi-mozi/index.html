@@ -26,7 +26,6 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
             background:
@@ -105,9 +104,9 @@
             position: relative;
             background: var(--m3-primary-container);
             color: var(--m3-primary);
-            padding: 24px 20px 40px;
+            padding: 20px 20px 36px;
             border-radius: 20px;
-            min-height: 100px;
+            min-height: 60px;
 
             display: flex;
             justify-content: center;
@@ -115,10 +114,10 @@
             text-align: center;
 
             overflow-wrap: anywhere;
+            word-break: break-all;
             cursor: pointer;
             transition: transform 0.1s;
             font-weight: 500;
-            line-height: 1.8;
 
             border: 1px solid rgba(103, 80, 164, 0.1);
         }
@@ -144,32 +143,18 @@
             margin: 32px 0;
         }
 
-        /* デコード結果 */
+        /* デコード結果：元のデザイン */
         .decoded-area {
             background: rgba(255, 255, 255, 0.3);
             border: 1px dashed var(--m3-primary);
-            padding: 20px;
+            padding: 16px;
             border-radius: 16px;
-            min-height: 80px;
-
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
+            min-height: 24px;
+            font-weight: 700;
+            color: var(--m3-primary);
             text-align: center;
             overflow-wrap: anywhere;
             white-space: pre-wrap;
-
-            font-weight: 700;
-            line-height: 1.8;
-            color: var(--m3-primary);
-        }
-
-        .status {
-            text-align: center;
-            font-size: 12px;
-            margin-top: 8px;
-            opacity: 0.7;
         }
 
         .hidden {
@@ -250,7 +235,6 @@
             tabindex="0"
             aria-label="生成結果をコピー"
         ></div>
-        <div id="copyStatus" class="status"></div>
     </div>
 
     <div class="divider"></div>
@@ -266,12 +250,7 @@
 
     <div id="decResultGroup" class="input-group hidden">
         <label>デコードされた内容</label>
-        <div
-            id="decOut"
-            class="decoded-area"
-            aria-live="polite"
-        ></div>
-        <div id="decodeStatus" class="status"></div>
+        <div id="decOut" class="decoded-area"></div>
     </div>
 
 </div>
@@ -347,49 +326,30 @@
     const dO = document.getElementById('decOut');
     const dG = document.getElementById('decResultGroup');
 
-    const copyStatus = document.getElementById('copyStatus');
-    const decodeStatus = document.getElementById('decodeStatus');
-
     function refreshEnc() {
         eO.innerText = pI.value + encode(sI.value);
     }
 
     function refreshDec() {
-        const input = dI.value;
-        const result = decode(input);
+        const r = decode(dI.value);
 
-        // 隠しデータがない場合もレスポンス領域を表示
-        if (!input) {
-            dG.classList.add('hidden');
-            dO.innerText = "";
-            decodeStatus.innerText = "";
-            return;
-        }
-
-        dG.classList.remove('hidden');
-
-        if (result) {
-            dO.innerText = result;
-            decodeStatus.innerText = "デコード成功";
-        } else {
-            dO.innerText = "デコードできるデータがありません";
-            decodeStatus.innerText = "データなし・破損の可能性があります";
-        }
+        dO.innerText = r;
+        dG.classList.toggle('hidden', !r);
     }
 
     async function copy() {
-        const value = eO.innerText;
-
         try {
-            await navigator.clipboard.writeText(value);
-            copyStatus.innerText = "コピーしました！";
-        } catch (error) {
-            copyStatus.innerText = "コピーできませんでした";
-        }
+            await navigator.clipboard.writeText(eO.innerText);
+            const original = eO.innerText;
 
-        setTimeout(() => {
-            copyStatus.innerText = "";
-        }, 1500);
+            eO.innerText = "コピーしました！";
+
+            setTimeout(() => {
+                eO.innerText = original;
+            }, 800);
+        } catch (error) {
+            console.error('コピーに失敗しました:', error);
+        }
     }
 
     eO.addEventListener('click', copy);
