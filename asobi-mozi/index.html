@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Emoji Encoder - Expressive Edition</title>
+
     <style>
         :root {
             --m3-surface: rgba(255, 255, 255, 0.4);
@@ -13,44 +14,42 @@
             --m3-outline: rgba(0, 0, 0, 0.12);
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
-            padding: 0;
+            padding: 24px 16px;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
+
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
             background:
                 radial-gradient(ellipse 80% 60% at 70% 20%, rgba(175,109,255,0.85), transparent 68%),
                 radial-gradient(ellipse 70% 60% at 20% 80%, rgba(255,100,180,0.75), transparent 68%),
                 radial-gradient(ellipse 60% 50% at 60% 65%, rgba(255,235,170,0.98), transparent 68%),
                 radial-gradient(ellipse 65% 40% at 50% 60%, rgba(120,190,255,0.3), transparent 68%),
                 linear-gradient(180deg, #f7eaff 0%, #fde2ea 100%);
+
             background-attachment: fixed;
             color: var(--m3-on-surface);
-        }
-
-        footer {
-            margin: 0 20px 12px;
-            color: rgba(28, 27, 31, 0.7);
-            font-size: 13px;
-            text-align: center;
-        }
-
-        footer a {
-            color: inherit;
         }
 
         .glass-card {
             width: 100%;
             max-width: 480px;
-            margin: 20px;
+            margin: auto;
             padding: 32px;
+
             background: var(--m3-surface);
             -webkit-backdrop-filter: blur(20px) saturate(180%);
             backdrop-filter: blur(20px) saturate(180%);
+
             border-radius: 28px;
             border: 1px solid rgba(255, 255, 255, 0.3);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
@@ -59,7 +58,7 @@
         h1 {
             font-size: 28px;
             font-weight: 700;
-            margin: 0 0 24px 0;
+            margin: 0 0 24px;
             text-align: center;
             letter-spacing: -0.5px;
         }
@@ -77,35 +76,50 @@
             opacity: 0.8;
         }
 
-        textarea, input {
+        textarea,
+        input {
             width: 100%;
             padding: 16px;
             border: 1px solid var(--m3-outline);
             border-radius: 16px;
             background: rgba(255, 255, 255, 0.5);
             font-size: 16px;
-            box-sizing: border-box;
             outline: none;
             transition: all 0.2s cubic-bezier(0, 0, 0.2, 1);
         }
 
-        textarea:focus, input:focus {
+        textarea {
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        textarea:focus,
+        input:focus {
             border-color: var(--m3-primary);
             background: rgba(255, 255, 255, 0.8);
             box-shadow: 0 0 0 3px rgba(103, 80, 164, 0.1);
         }
 
+        /* 生成結果 */
         .output-box {
             position: relative;
             background: var(--m3-primary-container);
             color: var(--m3-primary);
-            padding: 20px;
+            padding: 24px 20px 40px;
             border-radius: 20px;
-            min-height: 60px;
-            word-break: break-all;
+            min-height: 100px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+
+            overflow-wrap: anywhere;
             cursor: pointer;
             transition: transform 0.1s;
             font-weight: 500;
+            line-height: 1.8;
+
             border: 1px solid rgba(103, 80, 164, 0.1);
         }
 
@@ -117,8 +131,10 @@
             content: "クリックでコピー";
             position: absolute;
             bottom: 8px;
-            right: 12px;
+            left: 0;
+            right: 0;
             font-size: 11px;
+            text-align: center;
             opacity: 0.6;
         }
 
@@ -128,15 +144,32 @@
             margin: 32px 0;
         }
 
+        /* デコード結果 */
         .decoded-area {
             background: rgba(255, 255, 255, 0.3);
             border: 1px dashed var(--m3-primary);
-            padding: 16px;
+            padding: 20px;
             border-radius: 16px;
-            min-height: 24px;
-            font-weight: 700;
-            color: var(--m3-primary);
+            min-height: 80px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
             text-align: center;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+
+            font-weight: 700;
+            line-height: 1.8;
+            color: var(--m3-primary);
+        }
+
+        .status {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 8px;
+            opacity: 0.7;
         }
 
         .hidden {
@@ -152,49 +185,104 @@
                 opacity: 0;
                 transform: translateY(10px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
             }
         }
+
+        footer {
+            margin: 20px 0 0;
+            color: rgba(28, 27, 31, 0.7);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        footer a {
+            color: inherit;
+        }
+
+        @media (max-width: 520px) {
+            .glass-card {
+                padding: 24px 20px;
+                border-radius: 24px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+        }
     </style>
 </head>
+
 <body>
 
 <div class="glass-card fade-in">
+
     <h1>Emoji Encoder</h1>
 
     <div class="input-group">
-        <label>ベーステキスト</label>
-        <input type="text" id="pubIn" value="🚩" placeholder="例: お疲れ様！">
+        <label for="pubIn">ベーステキスト</label>
+        <input
+            type="text"
+            id="pubIn"
+            value="🚩"
+            placeholder="例: お疲れ様！"
+        >
     </div>
 
     <div class="input-group">
-        <label>変換するテキスト</label>
-        <textarea id="secIn" rows="2" placeholder="エンコードする内容を入力..."></textarea>
+        <label for="secIn">変換するテキスト</label>
+        <textarea
+            id="secIn"
+            rows="2"
+            placeholder="エンコードする内容を入力..."
+        ></textarea>
     </div>
 
     <div class="input-group">
         <label>生成結果</label>
-        <div id="encOut" class="output-box" onclick="copy()"></div>
+        <div
+            id="encOut"
+            class="output-box"
+            role="button"
+            tabindex="0"
+            aria-label="生成結果をコピー"
+        ></div>
+        <div id="copyStatus" class="status"></div>
     </div>
 
     <div class="divider"></div>
 
     <div class="input-group">
-        <label>デコード (貼り付けて解析)</label>
-        <input type="text" id="decIn" placeholder="ここに貼り付け">
+        <label for="decIn">デコード (貼り付けて解析)</label>
+        <input
+            type="text"
+            id="decIn"
+            placeholder="ここに貼り付け"
+        >
     </div>
 
     <div id="decResultGroup" class="input-group hidden">
         <label>デコードされた内容</label>
-        <div id="decOut" class="decoded-area"></div>
+        <div
+            id="decOut"
+            class="decoded-area"
+            aria-live="polite"
+        ></div>
+        <div id="decodeStatus" class="status"></div>
     </div>
+
 </div>
 
 <footer>
     &copy; <span id="year"></span>
-    <a href="https://hamusata.f5.si" target="_blank" rel="noopener noreferrer">@hamusata</a>
+    <a
+        href="https://hamusata.f5.si"
+        target="_blank"
+        rel="noopener noreferrer"
+    >@hamusata</a>
 </footer>
 
 <script>
@@ -254,40 +342,68 @@
     const pI = document.getElementById('pubIn');
     const sI = document.getElementById('secIn');
     const eO = document.getElementById('encOut');
+
     const dI = document.getElementById('decIn');
     const dO = document.getElementById('decOut');
     const dG = document.getElementById('decResultGroup');
+
+    const copyStatus = document.getElementById('copyStatus');
+    const decodeStatus = document.getElementById('decodeStatus');
 
     function refreshEnc() {
         eO.innerText = pI.value + encode(sI.value);
     }
 
     function refreshDec() {
-        const r = decode(dI.value);
+        const input = dI.value;
+        const result = decode(input);
 
-        if (r) {
-            dO.innerText = r;
-            dG.classList.remove('hidden');
-        } else {
-            dO.innerText = "";
+        // 隠しデータがない場合もレスポンス領域を表示
+        if (!input) {
             dG.classList.add('hidden');
+            dO.innerText = "";
+            decodeStatus.innerText = "";
+            return;
+        }
+
+        dG.classList.remove('hidden');
+
+        if (result) {
+            dO.innerText = result;
+            decodeStatus.innerText = "デコード成功";
+        } else {
+            dO.innerText = "デコードできるデータがありません";
+            decodeStatus.innerText = "データなし・破損の可能性があります";
         }
     }
 
-    function copy() {
-        navigator.clipboard.writeText(eO.innerText);
+    async function copy() {
+        const value = eO.innerText;
 
-        const tmp = eO.innerText;
-        eO.innerText = "コピーしました！";
+        try {
+            await navigator.clipboard.writeText(value);
+            copyStatus.innerText = "コピーしました！";
+        } catch (error) {
+            copyStatus.innerText = "コピーできませんでした";
+        }
 
         setTimeout(() => {
-            eO.innerText = tmp;
-        }, 800);
+            copyStatus.innerText = "";
+        }, 1500);
     }
 
-    pI.oninput = refreshEnc;
-    sI.oninput = refreshEnc;
-    dI.oninput = refreshDec;
+    eO.addEventListener('click', copy);
+
+    eO.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            copy();
+        }
+    });
+
+    pI.addEventListener('input', refreshEnc);
+    sI.addEventListener('input', refreshEnc);
+    dI.addEventListener('input', refreshDec);
 
     refreshEnc();
     refreshDec();
