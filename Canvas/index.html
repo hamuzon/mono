@@ -4,19 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    
+
     <title>Canvas App</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
-    
-        <link rel="stylesheet" href="style.css">
 
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
 
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body data-theme="dark">
 
     <div id="brush-cursor"></div>
+    <div id="drawer-backdrop" onclick="ui.closeLayers()"></div>
 
     <div id="project-modal" class="modal-overlay hidden">
         <div class="modal-content glass">
@@ -31,19 +30,21 @@
         <div class="modal-content glass">
             <h2 class="modal-title">NEW ARTWORK</h2>
             <input type="text" id="art-name-input" placeholder="名前を入力..." class="modal-input">
-            
+
             <select id="res-preset" onchange="ui.onPresetChange()" class="modal-select" title="解像度プリセット">
                 <option value="1080x1080" selected>正方形 (1080x1080)</option>
                 <option value="1280x720">横長 (1280x720)</option>
                 <option value="720x1280">縦長 (720x1280)</option>
                 <option value="custom">カスタムサイズ</option>
             </select>
-            
+
             <div id="custom-fields" class="modal-custom-fields">
-                <input type="number" id="in-w" value="1080" class="modal-input-small" title="幅" aria-label="キャンバスの幅">
-                <input type="number" id="in-h" value="1080" class="modal-input-small" title="高さ" aria-label="キャンバスの高さ">
+                <input type="number" id="in-w" value="1080" class="modal-input-small" title="幅"
+                    aria-label="キャンバスの幅">
+                <input type="number" id="in-h" value="1080" class="modal-input-small" title="高さ"
+                    aria-label="キャンバスの高さ">
             </div>
-            
+
             <button class="primary-btn" onclick="app.createNew()">キャンバスを作成</button>
             <button class="primary-btn secondary" onclick="ui.closeCreate()">キャンセル</button>
         </div>
@@ -51,31 +52,61 @@
 
     <header class="glass">
         <div class="header-brand">
-            <button class="btn" onclick="ui.openProjects()"><span class="material-symbols-rounded">grid_view</span></button>
+            <button class="btn" onclick="ui.openProjects()" aria-label="ギャラリー">
+                <span class="material-symbols-rounded">grid_view</span>
+            </button>
             <h1 class="header-title">CANVAS APP</h1>
         </div>
+
         <div class="header-actions">
-            <button class="btn" onclick="app.undo()"><span class="material-symbols-rounded">undo</span></button>
-            <button class="btn" onclick="app.redo()"><span class="material-symbols-rounded">redo</span></button>
-            <button class="btn" onclick="ui.toggleTheme()"><span class="material-symbols-rounded" id="mode-icon">dark_mode</span></button>
-            <button class="btn btn-accent-color" onclick="app.exportImage()"><span class="material-symbols-rounded">download</span></button>
+            <button class="btn" onclick="app.undo()" aria-label="元に戻す">
+                <span class="material-symbols-rounded">undo</span>
+            </button>
+            <button class="btn" onclick="app.redo()" aria-label="やり直す">
+                <span class="material-symbols-rounded">redo</span>
+            </button>
+            <button class="btn" onclick="ui.toggleTheme()" aria-label="テーマ切り替え">
+                <span class="material-symbols-rounded" id="mode-icon">dark_mode</span>
+            </button>
+            <button class="btn btn-accent-color" onclick="app.exportImage()" aria-label="画像を書き出す">
+                <span class="material-symbols-rounded">download</span>
+            </button>
         </div>
     </header>
 
     <nav id="toolbar" class="glass">
-        <button class="btn active" data-tool="pen" onclick="app.setTool('pen')"><span class="material-symbols-rounded">brush</span></button>
-        <button class="btn" data-tool="fill" onclick="app.setTool('fill')"><span class="material-symbols-rounded">format_paint</span></button>
-        <button class="btn" data-tool="eraser" onclick="app.setTool('eraser')"><span class="material-symbols-rounded">ink_eraser</span></button>
-        <button class="btn" data-tool="move" onclick="app.setTool('move')"><span class="material-symbols-rounded">pan_tool</span></button>
+        <button class="btn active" data-tool="pen" onclick="app.setTool('pen')" aria-label="ペン">
+            <span class="material-symbols-rounded">brush</span>
+        </button>
+        <button class="btn" data-tool="fill" onclick="app.setTool('fill')" aria-label="塗りつぶし">
+            <span class="material-symbols-rounded">format_paint</span>
+        </button>
+        <button class="btn" data-tool="eraser" onclick="app.setTool('eraser')" aria-label="消しゴム">
+            <span class="material-symbols-rounded">ink_eraser</span>
+        </button>
+        <button class="btn" data-tool="move" onclick="app.setTool('move')" aria-label="移動">
+            <span class="material-symbols-rounded">pan_tool</span>
+        </button>
+        <button class="btn toolbar-layers-btn" onclick="ui.toggleLayers()" aria-label="レイヤー"
+            aria-expanded="false" aria-controls="layer-panel">
+            <span class="material-symbols-rounded">layers</span>
+        </button>
     </nav>
 
     <aside id="layer-panel" class="glass">
         <div class="layer-header-row">
             <span class="layer-title-text">LAYERS</span>
-            <button class="btn add-layer-action" onclick="layers.add()">
-                <span class="material-symbols-rounded add-layer-icon-size">add</span>
-            </button>
+
+            <div class="layer-header-actions">
+                <button class="btn drawer-close" onclick="ui.closeLayers()" aria-label="レイヤーを閉じる">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+                <button class="btn add-layer-action" onclick="layers.add()" aria-label="レイヤーを追加">
+                    <span class="material-symbols-rounded add-layer-icon-size">add</span>
+                </button>
+            </div>
         </div>
+
         <div id="layer-list"></div>
     </aside>
 
@@ -90,9 +121,11 @@
             <div class="color-preview-box">
                 <input type="color" id="color-pick" value="#000000" aria-label="Color picker" class="color-picker-input">
             </div>
+
             <div class="slider-wrapper">
                 <input type="range" id="size-slider" min="1" max="300" value="20" aria-label="Brush size">
             </div>
+
             <span id="sz-num" class="size-display">20</span>
         </div>
     </footer>
@@ -102,13 +135,14 @@
         <a href="https://hamusata.f5.si" target="_blank" rel="noopener noreferrer">@hamusata</a>
     </div>
 
-        <script>
-            const baseYear = 2026;
-            const currentYear = new Date().getFullYear();
-            document.getElementById("copyright-year").textContent =
-                currentYear > baseYear ? `${baseYear}~${currentYear}` : `${baseYear}`;
-        </script>
-        <script src="script.js"></script>
+    <script>
+        const baseYear = 2026;
+        const currentYear = new Date().getFullYear();
+        document.getElementById('copyright-year').textContent =
+            currentYear > baseYear ? `${baseYear}~${currentYear}` : `${baseYear}`;
+    </script>
+
+    <script src="script.js"></script>
 
 </body>
 
