@@ -33,7 +33,6 @@
         }
 
         footer {
-            width: 100%;
             margin: 0 20px 12px;
             color: rgba(28, 27, 31, 0.7);
             font-size: 13px;
@@ -45,11 +44,10 @@
         }
 
         .glass-card {
-            width: calc(100% - 40px);
+            width: 100%;
             max-width: 480px;
-            margin: 20px auto;
+            margin: 20px;
             padding: 32px;
-            box-sizing: border-box;
             background: var(--m3-surface);
             -webkit-backdrop-filter: blur(20px) saturate(180%);
             backdrop-filter: blur(20px) saturate(180%);
@@ -138,10 +136,11 @@
             min-height: 24px;
             font-weight: 700;
             color: var(--m3-primary);
+            text-align: center;
         }
 
         .hidden {
-            display: none !important;
+            display: none;
         }
 
         .fade-in {
@@ -199,8 +198,6 @@
 </footer>
 
 <script>
-    "use strict";
-
     const VS_START = 0xE0100;
 
     function encode(t) {
@@ -209,8 +206,8 @@
         const b = new TextEncoder().encode(t);
         let bin = "";
 
-        for (const x of b) {
-            bin += x.toString(2).padStart(8, "0");
+        for (let x of b) {
+            bin += x.toString(2).padStart(8, '0');
         }
 
         let res = "";
@@ -219,7 +216,7 @@
             let c = bin.slice(i, i + 7);
 
             if (c.length < 7) {
-                c = c.padEnd(7, "0");
+                c = c.padEnd(7, '0');
             }
 
             res += String.fromCodePoint(
@@ -231,8 +228,6 @@
     }
 
     function decode(t) {
-        if (!t) return "";
-
         const cp = Array.from(t).map(c => c.codePointAt(0));
 
         const f = cp.filter(
@@ -243,8 +238,8 @@
 
         let bin = "";
 
-        for (const x of f) {
-            bin += (x - VS_START).toString(2).padStart(7, "0");
+        for (let x of f) {
+            bin += (x - VS_START).toString(2).padStart(7, '0');
         }
 
         const b = [];
@@ -253,68 +248,46 @@
             b.push(parseInt(bin.slice(i, i + 8), 2));
         }
 
-        try {
-            return new TextDecoder("utf-8", {
-                fatal: true
-            }).decode(new Uint8Array(b));
-        } catch {
-            return "";
-        }
+        return new TextDecoder().decode(new Uint8Array(b));
     }
 
-    const pI = document.getElementById("pubIn");
-    const sI = document.getElementById("secIn");
-    const eO = document.getElementById("encOut");
-    const dI = document.getElementById("decIn");
-    const dO = document.getElementById("decOut");
-    const dG = document.getElementById("decResultGroup");
+    const pI = document.getElementById('pubIn');
+    const sI = document.getElementById('secIn');
+    const eO = document.getElementById('encOut');
+    const dI = document.getElementById('decIn');
+    const dO = document.getElementById('decOut');
+    const dG = document.getElementById('decResultGroup');
 
     function refreshEnc() {
         eO.innerText = pI.value + encode(sI.value);
     }
 
     function refreshDec() {
-        const input = dI.value;
+        const r = decode(dI.value);
 
-        if (!input) {
-            dO.textContent = "";
-            dG.classList.add("hidden");
-            return;
-        }
-
-        const result = decode(input);
-
-        if (!result) {
-            dO.textContent = "";
-            dG.classList.add("hidden");
-            return;
-        }
-
-        dO.textContent = result;
-        dG.classList.remove("hidden");
-    }
-
-    async function copy() {
-        const original = eO.innerText;
-
-        try {
-            await navigator.clipboard.writeText(original);
-
-            eO.innerText = "コピーしました！";
-
-            setTimeout(() => {
-                eO.innerText = original;
-            }, 800);
-
-        } catch (error) {
-            console.error("Copy failed:", error);
-            alert("コピーできませんでした。");
+        if (r) {
+            dO.innerText = r;
+            dG.classList.remove('hidden');
+        } else {
+            dO.innerText = "";
+            dG.classList.add('hidden');
         }
     }
 
-    pI.addEventListener("input", refreshEnc);
-    sI.addEventListener("input", refreshEnc);
-    dI.addEventListener("input", refreshDec);
+    function copy() {
+        navigator.clipboard.writeText(eO.innerText);
+
+        const tmp = eO.innerText;
+        eO.innerText = "コピーしました！";
+
+        setTimeout(() => {
+            eO.innerText = tmp;
+        }, 800);
+    }
+
+    pI.oninput = refreshEnc;
+    sI.oninput = refreshEnc;
+    dI.oninput = refreshDec;
 
     refreshEnc();
     refreshDec();
@@ -322,7 +295,7 @@
     const baseYear = 2026;
     const currentYear = new Date().getFullYear();
 
-    document.getElementById("year").textContent =
+    document.getElementById('year').textContent =
         currentYear > baseYear
             ? `${baseYear}~${currentYear}`
             : `${baseYear}`;
