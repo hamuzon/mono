@@ -13,16 +13,19 @@
             --m3-outline: rgba(0, 0, 0, 0.12);
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
-            padding: 0;
+            padding: 20px 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            /* 指定のバックグラウンド */
             background:
                 radial-gradient(ellipse 80% 60% at 70% 20%, rgba(175,109,255,0.85), transparent 68%),
                 radial-gradient(ellipse 70% 60% at 20% 80%, rgba(255,100,180,0.75), transparent 68%),
@@ -45,15 +48,14 @@
         }
 
         .glass-card {
-            width: 100%;
+            width: calc(100% - 32px);
             max-width: 480px;
             margin: 20px;
             padding: 32px;
-            /* Liquid Glass 効果 */
             background: var(--m3-surface);
             -webkit-backdrop-filter: blur(20px) saturate(180%);
             backdrop-filter: blur(20px) saturate(180%);
-            border-radius: 28px; /* M3 Expressive: 大きめの角丸 */
+            border-radius: 28px;
             border: 1px solid rgba(255, 255, 255, 0.3);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
         }
@@ -61,7 +63,7 @@
         h1 {
             font-size: 28px;
             font-weight: 700;
-            margin: 0 0 24px 0;
+            margin: 0 0 24px;
             text-align: center;
             letter-spacing: -0.5px;
         }
@@ -86,7 +88,6 @@
             border-radius: 16px;
             background: rgba(255, 255, 255, 0.5);
             font-size: 16px;
-            box-sizing: border-box;
             outline: none;
             transition: all 0.2s cubic-bezier(0, 0, 0.2, 1);
         }
@@ -138,15 +139,27 @@
             min-height: 24px;
             font-weight: 700;
             color: var(--m3-primary);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
 
-        /* アニメーション */
+        .hidden {
+            display: none !important;
+        }
+
         .fade-in {
             animation: fadeIn 0.5s ease-out;
         }
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
@@ -156,24 +169,24 @@
     <h1>Emoji Encoder</h1>
 
     <div class="input-group">
-        <label>ベーステキスト</label>
+        <label for="pubIn">ベーステキスト</label>
         <input type="text" id="pubIn" value="🚩" placeholder="例: お疲れ様！">
     </div>
 
     <div class="input-group">
-        <label>変換するテキスト</label>
+        <label for="secIn">変換するテキスト</label>
         <textarea id="secIn" rows="2" placeholder="エンコードする内容を入力..."></textarea>
     </div>
 
     <div class="input-group">
         <label>生成結果</label>
-        <div id="encOut" class="output-box" onclick="copy()"></div>
+        <div id="encOut" class="output-box" role="button" tabindex="0" aria-label="生成結果をコピー"></div>
     </div>
 
     <div class="divider"></div>
 
     <div class="input-group">
-        <label>デコード (貼り付けて解析)</label>
+        <label for="decIn">デコード (貼り付けて解析)</label>
         <input type="text" id="decIn" placeholder="ここに貼り付け">
     </div>
 
@@ -189,58 +202,139 @@
 </footer>
 
 <script>
+    "use strict";
+
     const VS_START = 0xE0100;
 
     function encode(t) {
         if (!t) return "";
-        const b = new TextEncoder().encode(t);
+
+        const bytes = new TextEncoder().encode(t);
         let bin = "";
-        for (let x of b) bin += x.toString(2).padStart(8, '0');
-        let res = "";
-        for (let i = 0; i < bin.length; i += 7) {
-            let c = bin.slice(i, i + 7);
-            if (c.length < 7) c = c.padEnd(7, '0');
-            res += String.fromCodePoint(VS_START + parseInt(c, 2));
+
+        for (const byte of bytes) {
+            bin += byte.toString(2).padStart(8, "0");
         }
-        return res;
+
+        let result = "";
+
+        for (let i = 0; i < bin.length; i += 7) {
+            let chunk = bin.slice(i, i + 7);
+
+            if (chunk.length < 7) {
+                chunk = chunk.padEnd(7, "0");
+            }
+
+            result += String.fromCodePoint(
+                VS_START + parseInt(chunk, 2)
+            );
+        }
+
+        return result;
     }
 
     function decode(t) {
-        const cp = Array.from(t).map(c => c.codePointAt(0));
-        const f = cp.filter(x => x >= VS_START && x < VS_START + 128);
-        if (f.length === 0) return "";
+        if (!t) return "";
+
+        const codePoints = Array.from(t).map(char =>
+            char.codePointAt(0)
+        );
+
+        const filtered = codePoints.filter(code =>
+            code >= VS_START && code < VS_START + 128
+        );
+
+        if (filtered.length === 0) return "";
+
         let bin = "";
-        for (let x of f) bin += (x - VS_START).toString(2).padStart(7, '0');
-        const b = [];
-        for (let i = 0; i + 8 <= bin.length; i += 8) b.push(parseInt(bin.slice(i, i + 8), 2));
-        return new TextDecoder().decode(new Uint8Array(b));
+
+        for (const code of filtered) {
+            bin += (code - VS_START).toString(2).padStart(7, "0");
+        }
+
+        const bytes = [];
+
+        for (let i = 0; i + 8 <= bin.length; i += 8) {
+            bytes.push(parseInt(bin.slice(i, i + 8), 2));
+        }
+
+        try {
+            return new TextDecoder("utf-8", { fatal: true }).decode(
+                new Uint8Array(bytes)
+            );
+        } catch {
+            return "";
+        }
     }
 
-    const pI = document.getElementById('pubIn'), sI = document.getElementById('secIn'), 
-          eO = document.getElementById('encOut'), dI = document.getElementById('decIn'),
-          dO = document.getElementById('decOut'), dG = document.getElementById('decResultGroup');
+    const pI = document.getElementById("pubIn");
+    const sI = document.getElementById("secIn");
+    const eO = document.getElementById("encOut");
+    const dI = document.getElementById("decIn");
+    const dO = document.getElementById("decOut");
+    const dG = document.getElementById("decResultGroup");
 
-    function refreshEnc() { eO.innerText = pI.value + encode(sI.value); }
+    function refreshEnc() {
+        eO.innerText = pI.value + encode(sI.value);
+    }
+
     function refreshDec() {
-        const r = decode(dI.value);
-        if (r) { dO.innerText = r; dG.classList.remove('hidden'); }
-        else { dG.classList.add('hidden'); }
+        const input = dI.value;
+        const result = decode(input);
+
+        // 入力が空、またはデコード結果が空なら完全に消去
+        if (!input || !result) {
+            dO.textContent = "";
+            dG.classList.add("hidden");
+            return;
+        }
+
+        dO.textContent = result;
+        dG.classList.remove("hidden");
     }
 
-    function copy() {
-        navigator.clipboard.writeText(eO.innerText);
-        const tmp = eO.innerText;
-        eO.innerText = "コピーしました！";
-        setTimeout(() => eO.innerText = tmp, 800);
+    async function copy() {
+        const text = eO.innerText;
+
+        try {
+            await navigator.clipboard.writeText(text);
+
+            const original = eO.innerText;
+            eO.innerText = "コピーしました！";
+
+            setTimeout(() => {
+                eO.innerText = original;
+            }, 800);
+
+        } catch (error) {
+            console.error("コピーに失敗しました:", error);
+            alert("コピーできませんでした。ブラウザの権限を確認してください。");
+        }
     }
 
-    pI.oninput = refreshEnc; sI.oninput = refreshEnc; dI.oninput = refreshDec;
+    pI.addEventListener("input", refreshEnc);
+    sI.addEventListener("input", refreshEnc);
+    dI.addEventListener("input", refreshDec);
+
+    eO.addEventListener("click", copy);
+
+    eO.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            copy();
+        }
+    });
+
     refreshEnc();
+    refreshDec();
 
     const baseYear = 2026;
     const currentYear = new Date().getFullYear();
-    document.getElementById('year').textContent =
-        currentYear > baseYear ? `${baseYear}~${currentYear}` : `${baseYear}`;
+
+    document.getElementById("year").textContent =
+        currentYear > baseYear
+            ? `${baseYear}~${currentYear}`
+            : `${baseYear}`;
 </script>
 
 </body>
