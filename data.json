@@ -77,6 +77,11 @@
       "url": "/roulette/"
     },
     {
+      "title": "Roulette / カラフルバージョン",
+      "text": "ノーマル版と中身は処理は同じですがカラフルのデザインのバージョンです / Same content and processing as the normal version, but with a colorful design",
+      "url": "/roulette/colorful/"
+    },
+    {
       "title": "デシベル測定 / Decibel Meter",
       "text": "マイクで周囲の音量を測れるデシベルメーター。 / A decibel meter using your microphone.",
       "url": "/decibel-meter/"
