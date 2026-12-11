@@ -563,8 +563,31 @@
   }
 
   function drawExportFrame(context, image, angle, result = "") {
-    context.fillStyle = "#fff";
+    const base = context.createLinearGradient(0, 0, 0, EXPORT_HEIGHT);
+    base.addColorStop(0, "#f7eaff");
+    base.addColorStop(1, "#fde2ea");
+    context.fillStyle = base;
     context.fillRect(0, 0, EXPORT_WIDTH, EXPORT_HEIGHT);
+    [
+      { x: .70, y: .20, rx: .80, ry: .60, rgb: "175, 109, 255", alpha: .85 },
+      { x: .20, y: .80, rx: .70, ry: .60, rgb: "255, 100, 180", alpha: .75 },
+      { x: .60, y: .65, rx: .60, ry: .50, rgb: "255, 235, 170", alpha: .98 },
+      { x: .50, y: .60, rx: .65, ry: .40, rgb: "120, 190, 255", alpha: .30 }
+    ].forEach(({ x, y, rx, ry, rgb, alpha }) => {
+      const centerX = EXPORT_WIDTH * x;
+      const centerY = EXPORT_HEIGHT * y;
+      const radiusX = EXPORT_WIDTH * rx;
+      const radiusY = EXPORT_HEIGHT * ry;
+      context.save();
+      context.translate(centerX, centerY);
+      context.scale(1, radiusY / radiusX);
+      const glow = context.createRadialGradient(0, 0, 0, 0, 0, radiusX);
+      glow.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+      glow.addColorStop(.68, `rgba(${rgb}, 0)`);
+      context.fillStyle = glow;
+      context.fillRect(-radiusX, -radiusX, radiusX * 2, radiusX * 2);
+      context.restore();
+    });
     context.fillStyle = "#45464a";
     context.font = '700 44px "Noto Sans JP", sans-serif';
     context.textAlign = "center";
