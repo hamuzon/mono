@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>Clock-App - ダウンロード | hamu clock</title>
+
+    <meta name="description" content="Clock-App（hamu clock）Androidアプリの配布ページです。APKのダウンロードと、ブラウザで使えるWEB版へのリンクを掲載しています。対応OSは Android 7.0 以上です。">
+    <meta name="keywords" content="時計,クロック,Clock,Clock-App,Android,APK,アプリ,ダウンロード,hamu clock">
+    <meta name="author" content="hamusata">
+    <meta name="robots" content="index, follow">
+
+    <link rel="canonical" href="https://mono.hamusata.f5.si/Clock-apps/">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Clock-App - ダウンロード">
+    <meta property="og:description" content="Clock-App（hamu clock）Androidアプリの配布ページです。APKのダウンロードとWEB版へのリンクを掲載しています。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mono.hamusata.f5.si/Clock-apps/">
+    <meta property="og:site_name" content="Clock-App">
+    <meta property="og:locale" content="ja_JP">
+
+    <!-- Favicon -->
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Potta+One&display=swap" rel="stylesheet">
+
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        ::selection {
+            background: rgba(0, 0, 0, 0.15);
+            color: inherit;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+            color: #fff;
+            font-family: 'Potta One', sans-serif;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: max(32px, env(safe-area-inset-top)) 20px
+                     max(32px, env(safe-area-inset-bottom));
+            background: #f7eaff;
+            overflow-x: hidden;
+        }
+
+        .aurora-background {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse 80% 60% at 70% 20%, rgba(175, 109, 255, 0.85), transparent 68%),
+                radial-gradient(ellipse 70% 60% at 20% 80%, rgba(255, 100, 180, 0.75), transparent 68%),
+                radial-gradient(ellipse 60% 50% at 60% 65%, rgba(255, 235, 170, 0.98), transparent 68%),
+                linear-gradient(180deg, #f7eaff 0%, #fde2ea 100%);
+            animation: auroraMove 20s linear infinite alternate;
+        }
+
+        @keyframes auroraMove {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .app-icon {
+            width: 88px;
+            height: 88px;
+            margin-bottom: 18px;
+            filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.6));
+        }
+
+        h1 {
+            font-size: clamp(1.9rem, 6vw, 2.6rem);
+            line-height: 1.2;
+            letter-spacing: 0.02em;
+            color: #fff;
+            text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .tagline {
+            margin-top: 8px;
+            font-size: clamp(0.95rem, 3vw, 1.1rem);
+            color: #fff;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel {
+            width: 100%;
+            margin-top: 32px;
+            padding: 26px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.42);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+            color: #222;
+        }
+
+        .panel h2 {
+            font-size: 1.15rem;
+            margin-bottom: 14px;
+            color: #222;
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .meta span {
+            font-size: 0.8rem;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            color: #333;
+        }
+
+        .requirement {
+            margin: 0 0 18px;
+            font-size: 0.82rem;
+            color: rgba(0, 0, 0, 0.62);
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 58px;
+            padding: 14px 24px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            font-family: inherit;
+            font-size: clamp(1rem, 3.4vw, 1.15rem);
+            text-decoration: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            background: #000;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .download-btn svg {
+            width: 22px;
+            height: 22px;
+            flex: none;
+        }
+
+        .download-btn.secondary {
+            margin-top: 10px;
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            color: #222;
+            font-size: clamp(0.9rem, 3vw, 1rem);
+            box-shadow: none;
+        }
+
+        .download-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .download-note {
+            margin-top: 12px;
+            font-size: 0.75rem;
+            line-height: 1.6;
+            color: rgba(0, 0, 0, 0.55);
+        }
+
+        .download-note a {
+            color: inherit;
+            text-underline-offset: 3px;
+        }
+
+        .app-panel {
+            margin-top: 16px;
+        }
+
+        .web-url {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: 1px dashed rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.35);
+            color: #111;
+            font-size: clamp(0.85rem, 3vw, 1rem);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            word-break: break-all;
+            transition: background 0.15s ease;
+        }
+
+        .web-url:hover {
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .steps {
+            width: 100%;
+            margin-top: 32px;
+            text-align: left;
+        }
+
+        .steps h2 {
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 16px;
+            color: #fff;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .steps ol {
+            list-style: none;
+            counter-reset: step;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .steps li {
+            counter-increment: step;
+            position: relative;
+            padding: 12px 16px 12px 54px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.38);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: #222;
+        }
+
+        .steps li::before {
+            content: counter(step);
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #000;
+            color: #fff;
+            font-size: 0.8rem;
+        }
+
+        .note {
+            width: 100%;
+            margin-top: 18px;
+            font-size: 0.78rem;
+            line-height: 1.7;
+            color: rgba(0, 0, 0, 0.65);
+            text-align: center;
+            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.55);
+        }
+
+        .top-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 32px;
+            padding: 12px 28px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.4);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            color: #222;
+            font-family: inherit;
+            font-size: 0.9rem;
+            text-decoration: none;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .top-btn:hover {
+            background: rgba(255, 255, 255, 0.75);
+            transform: translateY(-2px);
+        }
+
+        footer {
+            margin-top: 44px;
+            font-size: 0.75rem;
+            color: #fff;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        footer a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="aurora-background"></div>
+
+    <div class="wrapper">
+
+        <img class="app-icon" src="icon.svg" alt="Clock-App icon">
+
+        <h1>Clock-App</h1>
+
+        <div class="tagline">Android アプリ配布ページ / APK Download</div>
+
+        <section class="panel" aria-labelledby="web-title">
+            <h2 id="web-title">WEB 版</h2>
+            <a class="web-url" href="https://clock.hamusata.f5.si/" target="_blank" rel="noopener">
+                https://clock.hamusata.f5.si/ ↗
+            </a>
+        </section>
+
+        <section class="panel app-panel" aria-labelledby="apk-title">
+            <h2 id="apk-title">Android アプリ版</h2>
+
+            <div class="meta">
+                <span>Version 1.0.0</span>
+                <span>8.2 MB</span>
+                <span>Android 7.0+</span>
+            </div>
+
+            <p class="requirement">対応OS: Android 7.0（API 24）以上</p>
+
+            <a class="download-btn"
+               href="https://github.com/hamuzon/clock-apps/releases/download/v1.0.0/hamu-clock-v1.0.0.apk">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
+                </svg>
+                GitHub からダウンロード
+            </a>
+
+            <a class="download-btn secondary" href="download/hamu-clock-v1.0.0.apk" download="hamu-clock-v1.0.0.apk">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v12"></path>
+                    <path d="m7 10 5 5 5-5"></path>
+                    <path d="M4 21h16"></path>
+                </svg>
+                このサイトからダウンロード
+            </a>
+
+            <p class="download-note">
+                どちらも同じ v1.0.0 の APK です。
+                <a href="https://github.com/hamuzon/clock-apps/releases/tag/v1.0.0"
+                   target="_blank" rel="noopener">リリースノート（GitHub）</a>
+            </p>
+        </section>
+
+        <section class="steps" aria-labelledby="steps-title">
+            <h2 id="steps-title">インストール方法</h2>
+            <ol>
+                <li>「APK をダウンロード」をタップします。</li>
+                <li>ダウンロードしたファイルを開きます。</li>
+                <li>「提供元不明のアプリ」の許可を求められたら許可します。</li>
+                <li>インストールが完了したらアプリを起動します。</li>
+            </ol>
+        </section>
+
+        <p class="note">
+            APK のインストールは自己責任でお願いします。<br>
+            Android 7.0 以上が対象です。
+        </p>
+
+        <a class="top-btn" href="../">トップに戻る</a>
+
+        <footer>
+            &copy; <span id="year"></span>
+            <a href="https://hamusata.f5.si" target="_blank" rel="noopener">hamusata</a>
+        </footer>
+
+    </div>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+
+</body>
+
+</html>

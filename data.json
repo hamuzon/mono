@@ -92,6 +92,11 @@
       "url": "/led-board/"
     },
     {
+      "title": "Clock-App",
+      "text": "Android アプリ「Clock-App」のAPK配布ページです。インストール不要のWEB版もあります。 / APK download page for the Clock-App Android app, with a web version too.",
+      "url": "/Clock-apps/"
+    },
+    {
       "title": "Test Lab",
       "text": "テスト・実験・動作確認に使用するサイトです。 / This site is used for testing, experiments, and development.",
       "url": "https://test-lab.hamusata.f5.si/"
