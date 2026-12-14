@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ハムスターなでなで</title>
+<meta name="theme-color" content="#ffe3ec">
+<meta name="claude:search" content="かわいいハムスターをタップやドラッグでなでて喜ばせる、癒やし系のブラウザゲーム。なでるとハートやキラキラが出て、ごきげん度が上がり、コンボや記録が保存されます。パステルカラーのやさしい見た目。ハムスター育成・たまごっち風・ペットなでなでゲームとも呼べます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">🐹</span><h1>ハムスターなでなで</h1></div>
+  <div class="top-actions">
+    <button class="icon-btn" id="sceneBtn" type="button" aria-label="よるの景色にする" title="ひる／よるの景色を切りかえる">🌙</button>
+    <button class="icon-btn" id="sfxBtn" type="button" aria-pressed="true" aria-label="効果音オン" title="効果音のオン／オフ">🔔</button>
+    <button class="icon-btn" id="bgmBtn" type="button" aria-pressed="false" aria-label="BGMオフ" title="BGMのオン／オフ">🎵</button>
+  </div>
+</header>
+
+<section class="hud" aria-label="ステータス">
+  <div class="card mood" id="moodCard" data-mood="normal">
+    <div class="mood-top"><span>ごきげん</span><b><span id="moodNum">40</span><small>%</small></b></div>
+    <div class="meter" role="progressbar" aria-label="ごきげん度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" id="moodBar"><div id="moodFill"></div></div>
+    <div class="mood-bottom"><span id="moodTxt">ふつう</span><button id="bondChip" type="button" title="なかよしレベルと次の目標を見る">💞 Lv.1</button></div>
+  </div>
+  <div class="card combo" id="comboCard" aria-hidden="true">
+    <span class="combo-label">コンボ</span>
+    <b id="comboNum">×0</b>
+    <span class="combo-bar"><i id="comboBar"></i></span>
+  </div>
+</section>
+
+<main id="stage" aria-label="ハムスターのお部屋">
+  <div class="window" aria-hidden="true">
+    <div class="sky">
+      <span class="sun"></span><span class="moon"></span>
+      <span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span>
+      <span class="cloud"></span>
+    </div>
+    <span class="frame-v"></span><span class="frame-h"></span>
+  </div>
+  <div class="garland" aria-hidden="true"><span>✦</span><span>🌸</span><span>✦</span><span>🌷</span><span>✦</span><span>🌸</span><span>✦</span></div>
+  <div class="plant" aria-hidden="true">🪴</div>
+  <div class="floor"></div>
+  <div class="rug"></div>
+  <button class="bowl" id="bowl" type="button" aria-label="ごはんをあげる"><span>🌰</span></button>
+  <div class="toy" aria-hidden="true"></div>
+
+  <div id="hamster" role="button" tabindex="0" aria-label="ハムスターをなでる">
+    <div id="jumper">
+      <svg id="ham" viewBox="0 0 320 310" data-mood="normal" data-acc="none" data-kind="golden" aria-hidden="true">
+        <defs>
+          <radialGradient id="fur" cx="38%" cy="14%" r="96%">
+            <stop class="k-f1" offset="0" stop-color="#ffe0b2"/><stop class="k-f2" offset=".52" stop-color="#f7c184"/><stop class="k-f3" offset="1" stop-color="#dd9750"/>
+          </radialGradient>
+          <radialGradient id="furHead" cx="38%" cy="16%" r="92%">
+            <stop class="k-h1" offset="0" stop-color="#ffe6c1"/><stop class="k-h2" offset=".55" stop-color="#f9c688"/><stop class="k-h3" offset="1" stop-color="#e09a52"/>
+          </radialGradient>
+          <radialGradient id="belly" cx="50%" cy="20%" r="86%">
+            <stop offset="0" stop-color="#fffdf9"/><stop offset="1" stop-color="#ffedd3"/>
+          </radialGradient>
+          <radialGradient id="earG" cx="42%" cy="22%" r="84%">
+            <stop class="k-e1" offset="0" stop-color="#ffddb8"/><stop class="k-e2" offset="1" stop-color="#d99a58"/>
+          </radialGradient>
+          <radialGradient id="eyeG" cx="36%" cy="24%" r="84%">
+            <stop offset="0" stop-color="#6b4b42"/><stop offset="1" stop-color="#221616"/>
+          </radialGradient>
+          <linearGradient id="ribbonG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffabc1"/><stop offset="1" stop-color="#ff6f97"/>
+          </linearGradient>
+          <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe89b"/><stop offset="1" stop-color="#f6bd4c"/>
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="160" cy="296" rx="86" ry="9" fill="rgba(110,70,50,.13)"/>
+
+        <g id="breath"><g id="react">
+          <ellipse class="tail" cx="226" cy="266" rx="11" ry="7" fill="#edb679" opacity=".9"/>
+
+          <path class="fur-line" d="M160 190C198 190 224 220 226 252C228 278 200 292 160 292C120 292 92 278 94 252C96 220 122 190 160 190Z" fill="url(#fur)"/>
+
+          <ellipse cx="160" cy="254" rx="52" ry="33" fill="url(#belly)"/>
+
+          <ellipse cx="132" cy="284" rx="19" ry="9" fill="#f8d9ae"/>
+          <ellipse cx="188" cy="284" rx="19" ry="9" fill="#f8d9ae"/>
+          <g stroke="#dfa76e" stroke-width="1.3" stroke-linecap="round" opacity=".6">
+            <path d="M125 281v5M131 280v6M137 281v5M183 281v5M189 280v6M195 281v5"/>
+          </g>
+
+          <g class="ear ear-l">
+            <g transform="rotate(-14 94 60)">
+              <ellipse cx="94" cy="60" rx="30" ry="27" fill="url(#earG)"/>
+              <ellipse cx="94" cy="63" rx="19" ry="16.5" fill="#ffc3d0"/>
+              <ellipse cx="88" cy="54" rx="7" ry="4.5" fill="#fff" opacity=".22"/>
+            </g>
+          </g>
+          <g class="ear ear-r">
+            <g transform="rotate(14 226 60)">
+              <ellipse cx="226" cy="60" rx="30" ry="27" fill="url(#earG)"/>
+              <ellipse cx="226" cy="63" rx="19" ry="16.5" fill="#ffc3d0"/>
+              <ellipse cx="220" cy="54" rx="7" ry="4.5" fill="#fff" opacity=".22"/>
+            </g>
+          </g>
+
+          <path class="fur-line" d="M160 44C204 44 238 74 244 116C250 146 252 168 244 184C234 200 204 208 160 208C116 208 86 200 76 184C68 168 70 146 76 116C82 74 116 44 160 44Z" fill="url(#furHead)"/>
+
+          <ellipse cx="134" cy="80" rx="36" ry="24" fill="#fff" opacity=".13" transform="rotate(-14 134 80)"/>
+
+          <g class="kind-mark" pointer-events="none">
+            <path class="m-dorsal" d="M160 48q-3 13 0 25" fill="none" stroke="#8c6a4c" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+            <g class="m-pearl">
+              <ellipse cx="104" cy="96" rx="23" ry="16" fill="#cfc2b4" opacity=".32" transform="rotate(-18 104 96)"/>
+              <ellipse cx="216" cy="96" rx="23" ry="16" fill="#cfc2b4" opacity=".32" transform="rotate(18 216 96)"/>
+              <ellipse cx="160" cy="58" rx="24" ry="8" fill="#cfc2b4" opacity=".22"/>
+            </g>
+            <g class="m-brow" fill="#fff">
+              <ellipse cx="128" cy="114" rx="8" ry="3.6"/>
+              <ellipse cx="192" cy="114" rx="8" ry="3.6"/>
+            </g>
+          </g>
+
+          <ellipse cx="160" cy="166" rx="33" ry="22" fill="#fff7ea"/>
+
+          <ellipse class="blush" cx="104" cy="154" rx="15" ry="8" fill="#ff9fb2"/>
+          <ellipse class="blush" cx="216" cy="154" rx="15" ry="8" fill="#ff9fb2"/>
+
+          <g class="eye-open">
+            <g class="pupil">
+              <ellipse cx="130" cy="139" rx="8.8" ry="10.6" fill="url(#eyeG)"/>
+              <ellipse cx="190" cy="139" rx="8.8" ry="10.6" fill="url(#eyeG)"/>
+              <circle cx="133" cy="134.2" r="3.1" fill="#fff" opacity=".97"/>
+              <circle cx="193" cy="134.2" r="3.1" fill="#fff" opacity=".97"/>
+              <circle cx="126.8" cy="144" r="1.3" fill="#fff" opacity=".55"/>
+              <circle cx="186.8" cy="144" r="1.3" fill="#fff" opacity=".55"/>
+            </g>
+          </g>
+          <g class="eye-happy" fill="none" stroke="#3b2a2a" stroke-width="3.4" stroke-linecap="round">
+            <path d="M121 143q9-11 18-1"/><path d="M181 142q9-10 18 1"/>
+          </g>
+          <g class="eye-sleep" fill="none" stroke="#3b2a2a" stroke-width="3" stroke-linecap="round">
+            <path d="M122 140q8 6 16 0"/><path d="M182 140q8 6 16 0"/>
+          </g>
+          <g class="brow" fill="none" stroke="#7a4b4b" stroke-width="2.6" stroke-linecap="round">
+            <path d="M121 121l14 3"/><path d="M199 121l-14 3"/>
+          </g>
+
+          <ellipse cx="160" cy="158" rx="4.8" ry="3.7" fill="#ee8fa2"/>
+          <ellipse cx="158.5" cy="157" rx="1.5" ry="1" fill="#fff" opacity=".6"/>
+          <g class="m-normal" fill="none" stroke="#7a4b4b" stroke-width="2.3" stroke-linecap="round">
+            <path d="M160 161v2.4"/><path d="M160 163.4q-5 4.4-9.5 .8"/><path d="M160 163.4q5 4.4 9.5 .8"/>
+            <g class="teeth" fill="#fffdf8">
+              <rect x="157.9" y="165.5" width="4.2" height="3.6" rx="1.4"/>
+            </g>
+          </g>
+          <g class="m-sad" fill="none" stroke="#7a4b4b" stroke-width="2.3" stroke-linecap="round">
+            <path d="M160 161v2.4"/><path d="M160 167.4q-5-3.6-9.5 0"/><path d="M160 167.4q5-3.6 9.5 0"/>
+          </g>
+          <g class="m-happy">
+            <path d="M160 161v2.4" fill="none" stroke="#7a4b4b" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M149.5 166Q160 180 170.5 166Z" fill="#ff7f93" stroke="#7a4b4b" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+          <g class="m-sleep"><ellipse cx="160" cy="167" rx="3" ry="3.8" fill="#b97a86" opacity=".8"/></g>
+
+          <g stroke="#c99a66" stroke-width="1.2" stroke-linecap="round" opacity=".42">
+            <path d="M131 162L112 157M132 168L111 170"/>
+            <path d="M189 162L208 157M188 168L209 170"/>
+          </g>
+
+          <g class="acc acc-ribbon" transform="translate(238,96) rotate(15)">
+            <path d="M0 0C-12-16-30-12-26 2C-23 12-8 10 0 0Z" fill="url(#ribbonG)"/>
+            <path d="M0 0C12-16 30-12 26 2C23 12 8 10 0 0Z" fill="url(#ribbonG)"/>
+            <circle r="6" fill="#ff5d8a"/>
+            <path d="M-4 6L-12 20M4 6L12 20" stroke="#ff5d8a" stroke-width="5" stroke-linecap="round"/>
+          </g>
+
+          <g class="acc acc-flower" transform="translate(80,120)">
+            <g fill="#fff0f4" stroke="#ffb7c9" stroke-width="2">
+              <circle cx="0" cy="-12" r="8"/><circle cx="11" cy="-4" r="8"/><circle cx="7" cy="9" r="8"/>
+              <circle cx="-7" cy="9" r="8"/><circle cx="-11" cy="-4" r="8"/>
+            </g>
+            <circle r="7" fill="#ffd166"/>
+          </g>
+
+          <g class="acc acc-crown" transform="translate(160,36)">
+            <path d="M-34 12L-28-16L-12 0L0-24L12 0L28-16L34 12Z" fill="url(#goldG)" stroke="#e6a83c" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="-34" y="10" width="68" height="10" rx="5" fill="#ffd875" stroke="#e6a83c" stroke-width="2"/>
+            <circle cx="0" cy="-5" r="3.2" fill="#ff7fa5"/>
+          </g>
+
+          <g class="acc acc-hat" transform="translate(160,-2)">
+            <path d="M-38 64Q-10 30 4 4Q22 30 40 64Z" fill="#8db6ff" stroke="#6f98e6" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M-38 64Q0 52 40 64Q0 72 -38 64Z" fill="#b7d2ff" stroke="#6f98e6" stroke-width="2.5"/>
+            <path d="M4 4l4-12l6 10l12-2l-7 10l6 8l-13-2l-8 8l-2-12z" fill="#ffe27a" stroke="#e6b83c" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+
+          <g class="acc acc-glasses" fill="none" stroke="#7d5a52" stroke-width="3" opacity=".9">
+            <circle cx="128" cy="144" r="15"/><circle cx="192" cy="144" r="15"/>
+            <path d="M143 144h34M113 141l-13-5M207 141l13-5"/>
+          </g>
+
+          <g class="acc acc-sunflower" transform="translate(244,70)">
+            <g fill="#ffd166" stroke="#f0b93c" stroke-width="1.5">
+              <ellipse cx="0" cy="-17" rx="6" ry="10"/><ellipse cx="0" cy="17" rx="6" ry="10"/>
+              <ellipse cx="17" cy="0" rx="10" ry="6"/><ellipse cx="-17" cy="0" rx="10" ry="6"/>
+              <ellipse cx="12" cy="-12" rx="8" ry="5" transform="rotate(-45 12 -12)"/>
+              <ellipse cx="-12" cy="12" rx="8" ry="5" transform="rotate(-45 -12 12)"/>
+              <ellipse cx="12" cy="12" rx="8" ry="5" transform="rotate(45 12 12)"/>
+              <ellipse cx="-12" cy="-12" rx="8" ry="5" transform="rotate(45 -12 -12)"/>
+            </g>
+            <circle r="9" fill="#8a5a3a"/>
+            <circle cx="-3" cy="-3" r="1.5" fill="#b98a5e"/><circle cx="4" cy="2" r="1.5" fill="#b98a5e"/>
+          </g>
+
+          <g class="acc acc-flowercrown" transform="translate(160,30)">
+            <path d="M-58 34Q-36 8 0 0Q36 8 58 34" fill="none" stroke="#8fbf6a" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+            <g transform="translate(-58,34)">
+              <g fill="#fff6fa" stroke="#ffb8cc" stroke-width="1.2"><circle cy="-5" r="4.2"/><circle cx="4.8" cy="-1.5" r="4.2"/><circle cx="3" cy="4" r="4.2"/><circle cx="-3" cy="4" r="4.2"/><circle cx="-4.8" cy="-1.5" r="4.2"/></g>
+              <circle r="3" fill="#ffd166"/>
+            </g>
+            <g transform="translate(-34,13)">
+              <g fill="#fff8e6" stroke="#ffcf7a" stroke-width="1.2"><circle cy="-5" r="4.2"/><circle cx="4.8" cy="-1.5" r="4.2"/><circle cx="3" cy="4" r="4.2"/><circle cx="-3" cy="4" r="4.2"/><circle cx="-4.8" cy="-1.5" r="4.2"/></g>
+              <circle r="3" fill="#ff9fbb"/>
+            </g>
+            <g transform="translate(0,2)">
+              <g fill="#fff6fa" stroke="#ffb8cc" stroke-width="1.2"><circle cy="-5" r="4.6"/><circle cx="5.2" cy="-1.6" r="4.6"/><circle cx="3.2" cy="4.4" r="4.6"/><circle cx="-3.2" cy="4.4" r="4.6"/><circle cx="-5.2" cy="-1.6" r="4.6"/></g>
+              <circle r="3.2" fill="#ffd166"/>
+            </g>
+            <g transform="translate(34,13)">
+              <g fill="#fff8e6" stroke="#ffcf7a" stroke-width="1.2"><circle cy="-5" r="4.2"/><circle cx="4.8" cy="-1.5" r="4.2"/><circle cx="3" cy="4" r="4.2"/><circle cx="-3" cy="4" r="4.2"/><circle cx="-4.8" cy="-1.5" r="4.2"/></g>
+              <circle r="3" fill="#ff9fbb"/>
+            </g>
+            <g transform="translate(58,34)">
+              <g fill="#fff6fa" stroke="#ffb8cc" stroke-width="1.2"><circle cy="-5" r="4.2"/><circle cx="4.8" cy="-1.5" r="4.2"/><circle cx="3" cy="4" r="4.2"/><circle cx="-3" cy="4" r="4.2"/><circle cx="-4.8" cy="-1.5" r="4.2"/></g>
+              <circle r="3" fill="#ffd166"/>
+            </g>
+          </g>
+
+          <g class="acc acc-scarf">
+            <path d="M104 198Q160 220 216 198L219 211Q160 235 101 211Z" fill="#ff8fa3" stroke="#e56d8b" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M114 205q46 15 92 0" fill="none" stroke="#ffc0cf" stroke-width="2" opacity=".8"/>
+            <g transform="translate(210,206) rotate(8)">
+              <path d="M-8 0h18q5 0 5 5v32q0 6-6 6h-10q-6 0-6-6Z" fill="#ff8fa3" stroke="#e56d8b" stroke-width="2"/>
+              <path d="M-3 8v20M5 8v20" stroke="#ffc0cf" stroke-width="1.8" opacity=".85"/>
+              <g stroke="#e56d8b" stroke-width="2" stroke-linecap="round"><path d="M-4 43v6M1 43v6M6 43v6M11 43v6"/></g>
+            </g>
+          </g>
+
+          <g class="acc acc-tiara" transform="translate(160,34)">
+            <path d="M-32 14L-26-6L-12 6L0-16L12 6L26-6L32 14Z" fill="url(#goldG)" stroke="#e6a83c" stroke-width="2.4" stroke-linejoin="round"/>
+            <rect x="-34" y="12" width="68" height="7" rx="3.5" fill="#ffe089" stroke="#e6a83c" stroke-width="1.8"/>
+            <circle cy="-13" r="3.4" fill="#ff7fa5" stroke="#fff" stroke-width="1"/>
+            <circle cx="-26" cy="-4" r="2.6" fill="#8fd3ff"/>
+            <circle cx="26" cy="-4" r="2.6" fill="#8fd3ff"/>
+            <circle cx="-12" cy="8" r="2.2" fill="#c5a3ff"/>
+            <circle cx="12" cy="8" r="2.2" fill="#c5a3ff"/>
+          </g>
+
+          <g class="max-aura" fill="#ffd166">
+            <path d="M46 142l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z"/>
+            <path d="M272 128l3 7.5 7.5 3-7.5 3-3 7.5-3-7.5-7.5-3 7.5-3z" fill="#ff9fbb"/>
+            <path d="M64 258l2.8 7 7 2.8-7 2.8-2.8 7-2.8-7-7-2.8 7-2.8z" fill="#9fd8ff"/>
+            <path d="M260 252l3.2 8 8 3.2-8 3.2-3.2 8-3.2-8-8-3.2 8-3.2z" fill="#c5a3ff"/>
+          </g>
+        </g></g>
+      </svg>
+    </div>
+  </div>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="say" aria-hidden="true"></div>
+  <div class="hint" id="hint"><span class="hand">👆</span> タップ・ドラッグで なでなで</div>
+</main>
+
+<section class="wardrobe" id="wardrobe" aria-label="きせかえ" hidden>
+  <div class="acc-row" id="accRow"></div>
+  <button class="acc-close" id="accClose" type="button" aria-label="きせかえをとじる">✕</button>
+</section>
+
+<footer class="actions">
+  <button class="pill primary" id="feedBtn" type="button" title="ごはんをあげる（20秒に1回）">🌻 <span>ごはん</span><span class="cool" id="feedCool" hidden></span></button>
+  <button class="pill" id="dressBtn" type="button" aria-expanded="false" aria-controls="wardrobe" title="アクセサリーをきせかえる">🎀 <span>きせかえ</span></button>
+  <button class="pill" id="openPanel" type="button" aria-label="設定と実績を見る" title="設定・きろく・実績" style="flex:0 0 48px"><span class="material-icons-round" aria-hidden="true">settings</span></button>
+</footer>
+<div class="stats" aria-label="きろく">
+  <span>累計 <b id="rTotal">0</b></span>
+  <span>最大コンボ <b id="rCombo">0</b></span>
+  <span>最高ごきげん <b id="rMood">40%</b></span>
+</div>
+
+</div>
+<div id="toasts"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg">
+    <header class="dlg-head">
+      <h2 id="dlgTitle">せってい &amp; きろく</h2>
+      <button class="icon-btn" id="dlgClose" type="button" aria-label="とじる">✕</button>
+    </header>
+    <div class="dlg-body">
+      <section>
+        <h3>あそびかた</h3>
+        <ul class="howto">
+          <li>ハムスターを <b>タップ・ドラッグ</b> で なでなで</li>
+          <li>れんぞくで なでると <b>コンボ</b> で ごきげんアップ</li>
+          <li>🌻 ごはんは <b>20秒</b> に1回 あげられるよ</li>
+          <li>40秒 ほっておくと ねむっちゃう</li>
+          <li>なかよしレベルが上がると <b>きせかえ</b> がふえるよ</li>
+        </ul>
+      </section>
+      <section>
+        <h3>ボタンの説明</h3>
+        <ul class="legend">
+          <li><span class="lg-ico">🌙</span><span><b>景色</b>ひる／よるを切りかえる（よるのときは ☀️）</span></li>
+          <li><span class="lg-ico">🔔</span><span><b>効果音</b>なでたときの音を オン／オフ</span></li>
+          <li><span class="lg-ico">🎵</span><span><b>BGM</b>やさしい音楽を オン／オフ</span></li>
+          <li><span class="lg-ico">🌻</span><span><b>ごはん</b>ごきげんアップ（20秒に1回）</span></li>
+          <li><span class="lg-ico">🎀</span><span><b>きせかえ</b>なかよしレベルで増えるアクセサリーを選ぶ</span></li>
+          <li><span class="lg-ico">⚙️</span><span><b>設定</b>あそびかた・きろく・実績を見る</span></li>
+          <li><span class="lg-ico">💞</span><span><b>なかよし</b>レベルと つぎの目標を見る</span></li>
+          <li><span class="lg-ico">🐹</span><span><b>ハムスター</b>タップ・ドラッグで なでる</span></li>
+          <li><span class="lg-ico">🌰</span><span><b>お皿</b>タップしても ごはんをあげられる</span></li>
+        </ul>
+      </section>
+      <section>
+        <h3>きろく</h3>
+        <div class="mini">
+          <div><span>累計なでなで</span><b id="pTotal">0</b></div>
+          <div><span>最大コンボ</span><b id="pCombo">0</b></div>
+          <div><span>最高ごきげん</span><b id="pMood">0%</b></div>
+          <div><span>ごはん</span><b id="pFeeds">0</b></div>
+          <div><span>あそんだ日</span><b id="pDays">1</b></div>
+          <div><span>なかよし</span><b id="pBond">Lv.1</b></div>
+        </div>
+        <div class="bond-wrap">
+          <div class="track"><i id="pBondBar"></i></div>
+          <small id="pBondNext"></small>
+        </div>
+      </section>
+      <section>
+        <div class="sec-head"><h3>ハムスターの種類</h3><span id="kindNow">ゴールデン</span></div>
+        <div class="kind-grid" id="kindRow"></div>
+        <p class="kind-note">すきな すがたに きりかえられるよ</p>
+      </section>
+      <section>
+        <div class="sec-head"><h3>実績</h3><span id="achCount">0 / 10</span></div>
+        <ul class="ach" id="achList"></ul>
+      </section>
+      <section class="danger">
+        <button class="reset" id="resetBtn" type="button">きろくをリセット</button>
+      </section>
+    </div>
+  </div>
+</dialog>
+  <script src="script.js" defer></script>
+</body>
+</html>
+

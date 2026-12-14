@@ -62,6 +62,11 @@
       "url": "/AI-Game/dont-click/"
     },
     {
+      "title": "ハムスターなでなで",
+      "text": "かわいいハムスターをタップやドラッグでなでて、ごきげん度やコンボを楽しむ癒やし系ブラウザゲーム。 / A cozy browser game where you pet a cute hamster and watch its mood and combo grow.",
+      "url": "/AI-Game/hamster-nadenade/"
+    },
+    {
       "title": "ネザー座標変換 / Nether Coordinate Transformation",
       "text": "MC Tools / マインクラフトのネザーとオーバーワルドの座標の計算をします。/This calculates the coordinates of the Nether and Overworld in Minecraft./",
       "url": "/Calculators_Nether_coordinates/"
