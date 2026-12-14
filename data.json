@@ -47,11 +47,6 @@
       "url": "/otsuri-calculator/"
     },
     {
-      "title": "Time CSS Clock",
-      "text": "CSSだけで動く時計です ※ siyukatu様のAPIより時間取得 / A clock that runs entirely on CSS. Time is fetched from siyukatu's API.",
-      "url": "/css-clock/"
-    },
-    {
       "title": "寿司タワー / Sushi Tower",
       "text": "AIを使って寿司をタワー状に積むゲームを作りました。ぜひ遊んでみてください！ / A sushi tower stacking game created with AI. Please give it a try!",
       "url": "/AI-Game/sushi-tower/"
@@ -65,6 +60,11 @@
       "title": "ハムスターなでなで",
       "text": "かわいいハムスターをタップやドラッグでなでて、ごきげん度やコンボを楽しむ癒やし系ブラウザゲーム。 / A cozy browser game where you pet a cute hamster and watch its mood and combo grow.",
       "url": "/AI-Game/hamster-nadenade/"
+    },
+    {
+      "title": "Time CSS Clock",
+      "text": "CSSだけで動く時計です ※ siyukatu様のAPIより時間取得 / A clock that runs entirely on CSS. Time is fetched from siyukatu's API.",
+      "url": "/css-clock/"
     },
     {
       "title": "ネザー座標変換 / Nether Coordinate Transformation",
