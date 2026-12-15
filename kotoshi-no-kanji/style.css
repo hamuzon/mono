@@ -669,3 +669,9 @@ footer a:hover {
   .field > label, .paper-hint, footer { text-align: center; justify-content: center; }
   .input-row, .field-foot, .pressure-row { justify-content: center; }
 }
+
+@media (max-width: 600px) {
+  .hero { width: 100%; max-width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .hero .eyebrow, .hero h1, .hero .topic, .hero .lead { width: 100%; text-align: center; }
+  .hero .topic { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2em; }
+}
