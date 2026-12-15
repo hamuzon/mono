@@ -298,7 +298,7 @@
     guide.textContent = topic;
     titleKanji.textContent = topic;
     kanjiInput.value = topic;
-    document.title = `「${topic}」 - ${YEAR}年 今年の漢字 | Test Lab`;
+    document.title = `「${topic}」 - ${YEAR}年 今年の漢字 | @hamusata`;
     resetKanjiBtn.hidden = topic === '嵐';
 
     if (state.strokes.length) {
@@ -503,7 +503,7 @@
     return { px, py, ps, radius };
   }
 
-  function paintCardOverlay(g, W, H, layout) {
+  function paintCardOverlay(g, W, H, layout, showCredit = true) {
     const { px, py, ps } = layout;
 
     g.textAlign = 'center';
@@ -516,9 +516,11 @@
     g.font = `700 30px ${FONT_UI}`;
     g.fillText(hashtagLine(), W / 2, 1226);
 
-    g.fillStyle = 'rgba(58, 43, 63, 0.55)';
-    g.font = `400 26px ${FONT_UI}`;
-    g.fillText(`@hamusata  ·  ${SITE}`, W / 2, 1280);
+    if (showCredit) {
+      g.fillStyle = 'rgba(58, 43, 63, 0.55)';
+      g.font = `400 26px ${FONT_UI}`;
+      g.fillText(`@hamusata  ·  ${SITE}`, W / 2, 1280);
+    }
   }
 
   async function loadFonts() {
@@ -547,7 +549,7 @@
     paintStrokes(g, layout.px, layout.py, layout.ps);
     g.restore();
 
-    paintCardOverlay(g, VIDEO_W, VIDEO_H, layout);
+    paintCardOverlay(g, VIDEO_W, VIDEO_H, layout, false);
     return c;
   }
 
@@ -809,7 +811,7 @@
     paintTimeline(g, layout.px, layout.py, layout.ps, timeline, time);
     g.restore();
 
-    paintCardOverlay(g, VIDEO_W, VIDEO_H, layout);
+    paintCardOverlay(g, VIDEO_W, VIDEO_H, layout, false);
   }
 
   async function saveVideo() {
@@ -909,7 +911,7 @@
     guide.textContent = initial;
     titleKanji.textContent = initial;
     kanjiInput.value = initial;
-    document.title = `「${initial}」 - ${YEAR}年 今年の漢字 | Test Lab`;
+    document.title = `「${initial}」 - ${YEAR}年 今年の漢字 | @hamusata`;
     resetKanjiBtn.hidden = initial === '嵐';
     yearEl.textContent = String(YEAR);
     brushValue.textContent = String(state.brush);
