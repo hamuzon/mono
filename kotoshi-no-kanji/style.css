@@ -642,7 +642,6 @@ footer a:hover {
   }
 }
 
-/* スマホ向けレスポンシブ調整 */
 @media (max-width: 600px) {
   body { padding: 14px 12px 32px; overflow-x: hidden; }
   main { width: 100%; }
