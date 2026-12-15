@@ -651,6 +651,7 @@ footer a:hover {
 
   main {
     width: 100%;
+    max-width: 100%;
     margin-left: auto;
     margin-right: auto;
   }
@@ -659,6 +660,9 @@ footer a:hover {
     width: 100%;
     max-width: 100%;
     margin: 8px auto 0;
+    padding-left: 8px;
+    padding-right: 8px;
+    box-sizing: border-box;
     text-align: center;
     display: flex;
     flex-direction: column;
