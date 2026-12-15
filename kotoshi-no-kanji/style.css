@@ -665,7 +665,12 @@ footer a:hover {
     align-items: center;
   }
 
-  .hero .eyebrow,
+  .hero .eyebrow {
+    width: auto;
+    align-self: center;
+    text-align: center;
+  }
+
   .hero h1,
   .hero .topic,
   .hero .lead {
