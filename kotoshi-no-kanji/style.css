@@ -661,3 +661,11 @@ footer a:hover {
   .actions { grid-template-columns: 1fr; }
   .hero .eyebrow { letter-spacing: 0.08em; }
 }
+
+@media (max-width: 600px) {
+  main, .hero, .workspace, .paper-wrap, .panel { margin-left: auto; margin-right: auto; }
+  .workspace { justify-items: center; }
+  .paper-wrap, .panel { width: 100%; }
+  .field > label, .paper-hint, footer { text-align: center; justify-content: center; }
+  .input-row, .field-foot, .pressure-row { justify-content: center; }
+}
