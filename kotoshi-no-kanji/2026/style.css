@@ -12,6 +12,43 @@
   --pink: #c2579a;
   --panel: rgba(255, 255, 255, 0.58);
   --panel-border: rgba(255, 255, 255, 0.7);
+  --font-brush:
+    'Yuji Syuku',
+    'Zen Kaku Gothic New',
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Noto Color Emoji',
+    'Segoe UI Symbol',
+    'Apple Symbols',
+    'Noto Sans Symbols',
+    'Noto Sans Symbols 2',
+    'Noto Sans Math',
+    'Cambria Math',
+    'Arial Unicode MS',
+    'Hiragino Sans',
+    'Yu Gothic',
+    'Meiryo',
+    'Noto Sans CJK JP',
+    'DejaVu Sans',
+    sans-serif,
+    serif;
+  --font-ui:
+    'Zen Kaku Gothic New',
+    'Potta One',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Hiragino Sans',
+    'Yu Gothic',
+    'Noto Sans CJK JP',
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Noto Color Emoji',
+    'Segoe UI Symbol',
+    'Apple Symbols',
+    'Noto Sans Symbols',
+    'Noto Sans Symbols 2',
+    sans-serif;
 }
 
 html {
@@ -19,7 +56,7 @@ html {
 }
 
 body {
-  font-family: 'Zen Kaku Gothic New', 'Potta One', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-ui);
   min-height: 100vh;
   padding: clamp(16px, 3vw, 30px) clamp(14px, 4vw, 44px) 44px;
   color: #3a2b3f;
@@ -81,7 +118,7 @@ main {
 .hero h1 {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-family: 'Potta One', cursive;
+  font-family: 'Potta One', var(--font-brush);
   font-weight: 400;
   font-size: clamp(1.9rem, 4.6vw, 3.15rem);
   line-height: 1.25;
@@ -99,13 +136,7 @@ main {
 }
 
 .hero .topic .kanji {
-  font-family:
-    'Yuji Syuku',
-    'Zen Kaku Gothic New',
-    'Apple Color Emoji',
-    'Segoe UI Emoji',
-    'Noto Color Emoji',
-    serif;
+  font-family: var(--font-brush);
   font-size: 1.9em;
   line-height: 1.15;
   display: inline-block;
@@ -183,13 +214,7 @@ main {
   align-items: center;
   justify-content: center;
   padding: 6%;
-  font-family:
-    'Yuji Syuku',
-    'Zen Kaku Gothic New',
-    'Apple Color Emoji',
-    'Segoe UI Emoji',
-    'Noto Color Emoji',
-    serif;
+  font-family: var(--font-brush);
   font-size: clamp(96px, 62vw, 396px);
   line-height: 1.15;
   text-align: center;
@@ -302,13 +327,7 @@ main {
   min-width: 0;
   height: 76px;
   padding: 12px;
-  font-family:
-    'Yuji Syuku',
-    'Zen Kaku Gothic New',
-    'Apple Color Emoji',
-    'Segoe UI Emoji',
-    'Noto Color Emoji',
-    serif;
+  font-family: var(--font-brush);
   font-size: 1.35rem;
   line-height: 1.45;
   text-align: center;
@@ -422,6 +441,17 @@ input[type='range'] {
   height: 18px;
   accent-color: var(--violet);
   cursor: pointer;
+}
+
+.guide-position {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.guide-position .field {
+  gap: 4px;
+  min-width: 0;
 }
 
 .pressure-row {

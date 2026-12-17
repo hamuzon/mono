@@ -10,13 +10,43 @@
   const MAX_TOPIC = 48;
   const MAX_LINES = 6;
   const STORAGE_KEY = 'kotoshi-no-kanji-settings';
-  const FONT_UI = '"Potta One", "Zen Kaku Gothic New", sans-serif';
+  const FONT_UI = [
+    '"Potta One"',
+    '"Zen Kaku Gothic New"',
+    'system-ui',
+    '-apple-system',
+    '"Segoe UI"',
+    '"Hiragino Sans"',
+    '"Yu Gothic"',
+    '"Noto Sans CJK JP"',
+    '"Apple Color Emoji"',
+    '"Segoe UI Emoji"',
+    '"Noto Color Emoji"',
+    '"Segoe UI Symbol"',
+    '"Apple Symbols"',
+    '"Noto Sans Symbols"',
+    '"Noto Sans Symbols 2"',
+    'sans-serif',
+  ].join(', ');
   const FONT_BRUSH = [
     '"Yuji Syuku"',
     '"Zen Kaku Gothic New"',
     '"Apple Color Emoji"',
     '"Segoe UI Emoji"',
     '"Noto Color Emoji"',
+    '"Segoe UI Symbol"',
+    '"Apple Symbols"',
+    '"Noto Sans Symbols"',
+    '"Noto Sans Symbols 2"',
+    '"Noto Sans Math"',
+    '"Cambria Math"',
+    '"Arial Unicode MS"',
+    '"Hiragino Sans"',
+    '"Yu Gothic"',
+    '"Meiryo"',
+    '"Noto Sans CJK JP"',
+    '"DejaVu Sans"',
+    'sans-serif',
     'serif',
   ].join(', ');
   const VIDEO_W = 1080;
@@ -35,6 +65,13 @@
   const brushPreview = $('brushPreview');
   const brushInput = $('brush');
   const brushValue = $('brushValue');
+  const guideScaleInput = $('guideScale');
+  const guideScaleValue = $('guideScaleValue');
+  const guideXInput = $('guideX');
+  const guideXValue = $('guideXValue');
+  const guideYInput = $('guideY');
+  const guideYValue = $('guideYValue');
+  const resetGuideBtn = $('resetGuide');
   const kanjiInput = $('kanjiInput');
   const applyBtn = $('applyBtn');
   const resetKanjiBtn = $('resetKanji');
@@ -60,6 +97,9 @@
     current: null,
     brush: Number(brushInput.value) || 24,
     pressure: true,
+    guideScale: 100,
+    guideX: 0,
+    guideY: 0,
   };
 
   const view = { w: 0, h: 0, dpr: 1 };
@@ -96,7 +136,33 @@
   function fitGuide() {
     const width = view.w || paper.getBoundingClientRect().width;
     if (width < 1) return;
-    guide.style.fontSize = `${Math.round(guideFontPx(width))}px`;
+    const scaled = guideFontPx(width) * (state.guideScale / 100);
+    guide.style.fontSize = `${Math.max(8, Math.round(scaled))}px`;
+    guide.style.transform =
+      `translate(${state.guideX}%, ${state.guideY}%)`;
+  }
+
+  function clampSetting(value, min, max, fallback) {
+    if (value === null || value === undefined || value === '') return fallback;
+    const number = Number(value);
+    if (!Number.isFinite(number)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(number)));
+  }
+
+  function formatGuideOffset(value) {
+    return `${value > 0 ? '+' : ''}${value}%`;
+  }
+
+  function updateGuideControls() {
+    guideScaleInput.value = String(state.guideScale);
+    guideScaleValue.textContent = `${state.guideScale}%`;
+    guideXInput.value = String(state.guideX);
+    guideXValue.textContent = formatGuideOffset(state.guideX);
+    guideYInput.value = String(state.guideY);
+    guideYValue.textContent = formatGuideOffset(state.guideY);
+    resetGuideBtn.hidden =
+      state.guideScale === 100 && state.guideX === 0 && state.guideY === 0;
+    fitGuide();
   }
 
   async function loadTopicFonts(text) {
@@ -127,6 +193,9 @@
           brush: state.brush,
           guide: guideToggle.checked,
           pressure: pressureToggle.checked,
+          guideScale: state.guideScale,
+          guideX: state.guideX,
+          guideY: state.guideY,
           videoFormat: videoFormatSelect.value,
         })
       );
@@ -368,6 +437,32 @@
     saveSettings();
   });
 
+  guideScaleInput.addEventListener('input', () => {
+    state.guideScale = clampSetting(guideScaleInput.value, 30, 150, 100);
+    updateGuideControls();
+    saveSettings();
+  });
+
+  guideXInput.addEventListener('input', () => {
+    state.guideX = clampSetting(guideXInput.value, -40, 40, 0);
+    updateGuideControls();
+    saveSettings();
+  });
+
+  guideYInput.addEventListener('input', () => {
+    state.guideY = clampSetting(guideYInput.value, -40, 40, 0);
+    updateGuideControls();
+    saveSettings();
+  });
+
+  resetGuideBtn.addEventListener('click', () => {
+    state.guideScale = 100;
+    state.guideX = 0;
+    state.guideY = 0;
+    updateGuideControls();
+    saveSettings();
+  });
+
   window.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName ? e.target.tagName : '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
@@ -583,9 +678,9 @@
     return Math.max(12, Math.min(cap, byWidth, byHeight));
   }
 
-  function paintTextBlock(c, text, centerX, centerY, maxWidth, maxHeight, cap) {
+  function paintTextBlock(c, text, centerX, centerY, maxWidth, maxHeight, cap, scale = 1) {
     const lines = topicLines(text);
-    const fontSize = textBlockFont(c, text, maxWidth, maxHeight, cap);
+    const fontSize = textBlockFont(c, text, maxWidth, maxHeight, cap) * scale;
     const lineHeight = fontSize * 1.15;
     const firstY = centerY - ((lines.length - 1) * lineHeight) / 2;
 
@@ -693,11 +788,12 @@
       paintTextBlock(
         g,
         state.topic,
-        px + ps / 2,
-        py + ps / 2,
+        px + ps / 2 + (state.guideX / 100) * ps,
+        py + ps / 2 + (state.guideY / 100) * ps,
         ps * 0.86,
         ps * 0.86,
-        ps * 0.66
+        ps * 0.66,
+        state.guideScale / 100
       );
       g.restore();
     }
@@ -1165,6 +1261,9 @@
       pressureToggle.checked = settings.pressure;
       state.pressure = settings.pressure;
     }
+    state.guideScale = clampSetting(settings.guideScale, 30, 150, 100);
+    state.guideX = clampSetting(settings.guideX, -40, 40, 0);
+    state.guideY = clampSetting(settings.guideY, -40, 40, 0);
 
     state.topic = initial;
     guide.textContent = initial;
@@ -1174,6 +1273,7 @@
     updateHeading(initial);
     yearEl.textContent = String(YEAR);
     brushValue.textContent = String(state.brush);
+    updateGuideControls();
 
     setupVideoFormats();
     if (

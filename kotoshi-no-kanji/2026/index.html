@@ -83,7 +83,7 @@
             <textarea
               id="kanjiInput"
               rows="2"
-              maxlength="192"
+              maxlength="576"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
@@ -110,6 +110,24 @@
           <div class="pressure-row">
             <span class="pressure-label">筆圧</span>
             <div class="pressure-meter" aria-hidden="true"><span id="pressureBar"></span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="guideScale" class="field-label">お手本のサイズ <span class="value" id="guideScaleValue">100%</span></label>
+          <input type="range" id="guideScale" min="30" max="150" step="1" value="100">
+          <div class="guide-position">
+            <div class="field">
+              <label for="guideX" class="field-label">左右の位置 <span class="value" id="guideXValue">0%</span></label>
+              <input type="range" id="guideX" min="-40" max="40" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="guideY" class="field-label">上下の位置 <span class="value" id="guideYValue">0%</span></label>
+              <input type="range" id="guideY" min="-40" max="40" step="1" value="0">
+            </div>
+          </div>
+          <div class="field-foot">
+            <button id="resetGuide" class="text-btn" type="button" hidden>↺ お手本の調整をリセット</button>
           </div>
         </div>
 
