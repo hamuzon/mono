@@ -422,15 +422,10 @@
   }
 
   function updateHeading(topic) {
-    const flat = topic.replace(/\n/g, ' ');
-
     yearLabel.textContent = `${YEAR}年`;
     pageTitle.textContent = topic === DEFAULT_TOPIC ? '今年の漢字' : topic;
     titleKanji.textContent = topic;
-    document.title =
-      topic === DEFAULT_TOPIC
-        ? `「${flat}」 - ${YEAR}年 今年の漢字 | @hamusata`
-        : `「${flat}」 - ${YEAR}年 | @hamusata`;
+    document.title = `${YEAR}年 今年の漢字 @hamusta`;
     resetKanjiBtn.textContent = `↺ ${DEFAULT_TOPIC}に戻す`;
     resetKanjiBtn.hidden = topic === DEFAULT_TOPIC;
     officialLink.hidden = topic !== DEFAULT_TOPIC;
