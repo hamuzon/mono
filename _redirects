@@ -6,6 +6,8 @@
 /camera/  https://test-lab.hamusata.f5.si/camera/  308
 
 # 今年の漢字 / Kotoshi no Kanji
-/kanji  /kotoshi-no-kanji/  308
-/kanji/  /kotoshi-no-kanji/  308
+/kotoshi-no-kanji  /kotoshi-no-kanji/2026/  308
+/kotoshi-no-kanji/  /kotoshi-no-kanji/2026/  308
+/kanji  /kotoshi-no-kanji/2026/  308
+/kanji/  /kotoshi-no-kanji/2026/  308
 /kanji/*  /kotoshi-no-kanji/:splat  308

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>「嵐」 - 2026年 今年の漢字 | @hamusata</title>
-  <meta name="description" content="2026年の今年の漢字を筆で書いて、画像や動画として保存したりXで共有できるサイトです。お題は漢字・かな・アルファベットに変えられます。">
+  <title>今年の漢字 | @hamusata</title>
+  <meta name="description" content="今年の漢字を筆で書いて、画像や動画として保存したりXで共有できるサイトです。">
   <meta name="robots" content="noindex, nofollow">
   <meta name="author" content="hamusata">
   <meta name="theme-color" content="#f7eaff">
@@ -13,45 +13,26 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="mono">
-  <meta property="og:title" content="「嵐」 - 2026年 今年の漢字 | @hamusata">
-  <meta property="og:description" content="2026年の今年の漢字を筆で書いて、画像や動画として保存したりXで共有できるサイトです。お題は漢字・かな・アルファベットに変えられます。">
+  <meta property="og:title" content="今年の漢字 | @hamusata">
+  <meta property="og:description" content="今年の漢字を筆で書いて、画像や動画として保存したりXで共有できるサイトです。">
   <meta property="og:url" content="https://mono.hamusata.f5.si/kotoshi-no-kanji/">
   <meta property="og:image" content="https://mono.hamusata.f5.si/kotoshi-no-kanji/ogp.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="今年の漢字 2026「嵐」">
+  <meta property="og:image:alt" content="今年の漢字">
   <meta property="og:locale" content="ja_JP">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="「嵐」 - 2026年 今年の漢字 | @hamusata">
-  <meta name="twitter:description" content="2026年の今年の漢字を筆で書いて、画像や動画として保存したりXで共有できるサイトです。お題は漢字・かな・アルファベットに変えられます。">
+  <meta name="twitter:title" content="今年の漢字 | @hamusata">
+  <meta name="twitter:description" content="今年の漢字を筆で書いて、画像や動画として保存したりXで共有できるサイトです。">
   <meta name="twitter:image" content="https://mono.hamusata.f5.si/kotoshi-no-kanji/ogp.png">
-  <meta name="twitter:image:alt" content="今年の漢字 2026「嵐」">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "今年の漢字",
-    "url": "https://mono.hamusata.f5.si/kotoshi-no-kanji/",
-    "description": "2026年の今年の漢字を筆で書いて、画像や動画として保存したりXで共有できるサイトです。お題は漢字・かな・アルファベットに変えられます。",
-    "applicationCategory": "DesignApplication",
-    "operatingSystem": "Web",
-    "inLanguage": "ja",
-    "isAccessibleForFree": true,
-    "author": {
-      "@type": "Person",
-      "name": "hamusata",
-      "url": "https://hamusata.f5.si"
-    }
-  }
-  </script>
+  <meta name="twitter:image:alt" content="今年の漢字">
 
   <link rel="icon" href="../favicon.ico">
   <link rel="apple-touch-icon" href="../favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Potta+One&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Potta+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -60,93 +41,30 @@
 
   <main>
     <header class="hero">
-      <p class="eyebrow">2026年</p>
       <h1>今年の漢字</h1>
-      <p class="topic">お題：「<span class="kanji" id="titleKanji">嵐</span>」</p>
-      <p class="lead">お手本をなぞって、筆で自由に。書いた順番は動画にもできます。</p>
     </header>
 
-    <div class="workspace">
-      <div class="paper-wrap">
-        <div class="paper" id="paper">
-          <div class="guide" id="guide" aria-hidden="true">嵐</div>
-          <canvas id="canvas" aria-label="お題の文字を筆で書くキャンバス"></canvas>
-          <div class="brush-preview" id="brushPreview" aria-hidden="true"></div>
-        </div>
-        <p class="paper-hint">タッチ・マウス・ペンでどうぞ</p>
-      </div>
-
-      <aside class="panel">
-        <div class="field">
-          <label for="kanjiInput">お題（漢字・かな・アルファベット等）</label>
-          <div class="input-row">
-            <textarea
-              id="kanjiInput"
-              rows="2"
-              maxlength="192"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-            >嵐</textarea>
-            <button id="applyBtn" class="btn small" type="button">決定</button>
-          </div>
-          <div class="field-foot">
-            <button id="resetKanji" class="text-btn" type="button" hidden>↺ 嵐に戻す</button>
-            <a class="official-link" href="https://www.kanken.or.jp/kotoshinokanji/former/2026.html" target="_blank" rel="noopener noreferrer">
-              <span class="official-badge">漢検</span>
-              <span>「嵐」の理由とランキング</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="brush" class="field-label">筆の太さ <span class="value" id="brushValue">24</span></label>
-          <input type="range" id="brush" min="6" max="60" step="1" value="24">
-        </div>
-
-        <div class="field">
-          <label class="switch"><input type="checkbox" id="guideToggle" checked> お手本を表示する</label>
-          <label class="switch"><input type="checkbox" id="pressureToggle" checked> 筆圧を使う（ペンタブ）</label>
-          <div class="pressure-row">
-            <span class="pressure-label">筆圧</span>
-            <div class="pressure-meter" aria-hidden="true"><span id="pressureBar"></span></div>
-          </div>
-        </div>
-
-        <div class="actions">
-          <button id="undoBtn" class="btn ghost" type="button" disabled>ひとつ戻す</button>
-          <button id="clearBtn" class="btn ghost" type="button" disabled>ぜんぶ消す</button>
-        </div>
-
-        <div class="actions">
-          <button id="downloadBtn" class="btn" type="button">画像を保存</button>
-          <button id="shareBtn" class="btn x" type="button">Xで共有</button>
-        </div>
-
-        <div class="field">
-          <label for="videoFormat" class="field-label">書き初め動画 <span class="value" id="videoLength">0秒</span></label>
-          <div class="video-row">
-            <select id="videoFormat" aria-label="動画のフォーマット"></select>
-            <button id="videoBtn" class="btn ghost" type="button" disabled>動画を保存</button>
-          </div>
-          <p class="video-hint" id="videoHint">書いた順番を再現した動画を作ります。</p>
-        </div>
-
-        <p class="note">画像を保存してポストするのがおすすめです。</p>
-      </aside>
-
-    </div>
+    <nav class="year-list" aria-label="年版">
+      <a class="btn year-btn" href="./2026/">2026年版</a>
+    </nav>
   </main>
 
   <footer>
-    <span>&copy; <span id="year">2026</span></span>
     <a href="https://hamusata.f5.si" target="_blank" rel="noopener noreferrer">@hamusata</a>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      'use strict';
 
-  <noscript><p style="position:relative;z-index:2;text-align:center;color:#fff">このページはJavaScriptが必要です。</p></noscript>
+      const suffix = `${location.search}${location.hash}`;
 
-  <script src="script.js"></script>
+      if (!suffix) return;
+
+      for (const link of document.querySelectorAll('.year-btn')) {
+        link.href = `${link.getAttribute('href')}${suffix}`;
+      }
+    })();
+  </script>
 </body>
 </html>

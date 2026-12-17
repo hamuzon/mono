@@ -1,9 +1,12 @@
 (() => {
   'use strict';
 
-  const YEAR = 2026;
+  const yearMatch = location.pathname.match(/\/(20\d{2})(?:\/|$)/);
+  const YEAR = yearMatch ? Number(yearMatch[1]) : 2026;
+  const DEFAULT_TOPIC = document.body.dataset.defaultTopic || '嵐';
   const SITE = 'mono.hamusata.f5.si';
-  const SHARE_BASE = 'https://mono.hamusata.f5.si/kotoshi-no-kanji/';
+  const SHARE_BASE =
+    `https://mono.hamusata.f5.si/kotoshi-no-kanji/${YEAR}/`;
   const MAX_TOPIC = 48;
   const MAX_LINES = 6;
   const STORAGE_KEY = 'kotoshi-no-kanji-settings';
@@ -40,6 +43,10 @@
   const downloadBtn = $('downloadBtn');
   const shareBtn = $('shareBtn');
   const titleKanji = $('titleKanji');
+  const pageTitle = $('pageTitle');
+  const yearLabel = $('yearLabel');
+  const officialLink = $('officialLink');
+  const officialText = $('officialText');
   const toastEl = $('toast');
   const yearEl = $('year');
   const videoFormatSelect = $('videoFormat');
@@ -48,7 +55,7 @@
   const videoHint = $('videoHint');
 
   const state = {
-    topic: '嵐',
+    topic: DEFAULT_TOPIC,
     strokes: [],
     current: null,
     brush: Number(brushInput.value) || 24,
@@ -105,10 +112,18 @@
 
   function saveSettings() {
     try {
+      const settings = readSettings();
+      const topics =
+        settings.topics && typeof settings.topics === 'object'
+          ? settings.topics
+          : {};
+
+      topics[YEAR] = storedTopic;
+
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          topic: storedTopic,
+          topics,
           brush: state.brush,
           guide: guideToggle.checked,
           pressure: pressureToggle.checked,
@@ -392,15 +407,46 @@
     return state.topic.replace(/[^\p{L}\p{N}_]/gu, '');
   }
 
+  function updateHeading(topic) {
+    const flat = topic.replace(/\n/g, ' ');
+
+    yearLabel.textContent = `${YEAR}年`;
+    pageTitle.textContent = topic === DEFAULT_TOPIC ? '今年の漢字' : topic;
+    titleKanji.textContent = topic;
+    document.title =
+      topic === DEFAULT_TOPIC
+        ? `「${flat}」 - ${YEAR}年 今年の漢字 | @hamusata`
+        : `「${flat}」 - ${YEAR}年 | @hamusata`;
+    resetKanjiBtn.textContent = `↺ ${DEFAULT_TOPIC}に戻す`;
+    resetKanjiBtn.hidden = topic === DEFAULT_TOPIC;
+    officialLink.hidden = topic !== DEFAULT_TOPIC;
+    officialLink.href =
+      `https://www.kanken.or.jp/kotoshinokanji/former/${YEAR}.html`;
+    officialText.textContent = `「${DEFAULT_TOPIC}」の理由とランキング`;
+  }
+
+  function syncTopicUrl(topic) {
+    try {
+      const next = new URL(location.href);
+
+      next.searchParams.delete('kanji');
+
+      if (topic === DEFAULT_TOPIC) {
+        next.searchParams.delete('moji');
+      } else {
+        next.searchParams.set('moji', topic);
+      }
+
+      history.replaceState(null, '', next.toString());
+    } catch (_) {}
+  }
+
   function setTopic(topic, options = {}) {
     state.topic = topic;
     storedTopic = topic;
     guide.textContent = topic;
-    titleKanji.textContent = topic;
     kanjiInput.value = topic;
-    document.title =
-      `「${topic.replace(/\n/g, ' ')}」 - ${YEAR}年 今年の漢字 | @hamusata`;
-    resetKanjiBtn.hidden = topic === '嵐';
+    updateHeading(topic);
     fitGuide();
     loadTopicFonts(topic).then(fitGuide);
     saveSettings();
@@ -413,13 +459,7 @@
       updateVideoLength();
     }
 
-    try {
-      history.replaceState(
-        null,
-        '',
-        `${location.pathname}?moji=${encodeURIComponent(topic)}`
-      );
-    } catch (_) {}
+    syncTopicUrl(topic);
 
     if (!options.silent) toast(`お題を「${topic}」にしました`);
   }
@@ -437,6 +477,7 @@
 
     if (topic === state.topic) {
       kanjiInput.value = topic;
+      syncTopicUrl(topic);
       fitGuide();
       toast(`すでに「${topic}」だよ`);
       return;
@@ -454,30 +495,46 @@
   });
 
   resetKanjiBtn.addEventListener('click', () => {
-    if (state.topic !== '嵐') setTopic('嵐');
+    if (state.topic !== DEFAULT_TOPIC) setTopic(DEFAULT_TOPIC);
   });
 
   
 
   function shareText() {
-    return `${YEAR}年の今年の漢字は「${state.topic}」でした。`;
+    if (state.topic === DEFAULT_TOPIC) {
+      return `${YEAR}年の今年の漢字は「${state.topic}」でした。`;
+    }
+
+    return `${YEAR}年のお題は「${state.topic}」でした。`;
   }
 
   function sharePageUrl() {
+    if (state.topic === DEFAULT_TOPIC) return SHARE_BASE;
+
     return `${SHARE_BASE}?moji=${encodeURIComponent(state.topic)}`;
   }
 
-  function hashtagLine() {
+  function hashtagList() {
     const tag = topicTag();
-    return tag ? `#今年の漢字  #${tag}` : '#今年の漢字';
+    const tags = [];
+
+    if (state.topic === DEFAULT_TOPIC) tags.push('今年の漢字');
+    if (tag && tag !== '今年の漢字') tags.push(tag);
+
+    return tags;
+  }
+
+  function hashtagLine() {
+    return hashtagList()
+      .map((tag) => `#${tag}`)
+      .join('  ');
   }
 
   function intentUrl() {
-    const tag = topicTag();
     const query = new URLSearchParams({
       text: shareText(),
       url: sharePageUrl(),
-      hashtags: tag ? `今年の漢字,${tag}` : '今年の漢字',
+      hashtags: hashtagList().join(','),
     });
     return `https://x.com/intent/post?${query.toString()}`;
   }
@@ -587,7 +644,13 @@
 
     g.fillStyle = '#4a2b52';
     g.font = `400 44px ${FONT_UI}`;
-    g.fillText(`${YEAR}年 今年の漢字`, W / 2, 92);
+    g.fillText(
+      state.topic === DEFAULT_TOPIC
+        ? `${YEAR}年 今年の漢字`
+        : `${YEAR}年`,
+      W / 2,
+      92
+    );
 
     const px = 90;
     const py = 146;
@@ -700,7 +763,10 @@
     const pad = (value) => String(value).padStart(2, '0');
     const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
     const time = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
-    return `今年の漢字-${safeName(state.topic)}-_${date}_${time}.${ext}`;
+    const prefix =
+      state.topic === DEFAULT_TOPIC ? '今年の漢字' : `${YEAR}年`;
+
+    return `${prefix}-${safeName(state.topic)}-_${date}_${time}.${ext}`;
   }
 
   async function saveImage() {
@@ -1037,13 +1103,20 @@
     const params = new URLSearchParams(location.search);
 
     if (params.has('kanji')) {
-      const legacy = params.get('kanji') || '';
+      const legacy = normalizeTopic(params.get('kanji') || '');
       const next = new URL(location.href);
 
       next.searchParams.delete('kanji');
 
       if (legacy && !next.searchParams.has('moji')) {
-        next.searchParams.set('moji', legacy);
+        if (legacy !== DEFAULT_TOPIC) {
+          next.searchParams.set('moji', legacy);
+        }
+      } else if (
+        normalizeTopic(next.searchParams.get('moji') || '') ===
+        DEFAULT_TOPIC
+      ) {
+        next.searchParams.delete('moji');
       }
 
       location.replace(next.toString());
@@ -1052,8 +1125,20 @@
 
     const settings = readSettings();
     const fromUrl = normalizeTopic(params.get('moji') || '');
-    storedTopic = normalizeTopic(settings.topic || '');
-    const initial = fromUrl || storedTopic || '嵐';
+    const savedTopics =
+      settings.topics && typeof settings.topics === 'object'
+        ? settings.topics
+        : {};
+    const legacyTopic = YEAR === 2026 ? settings.topic : '';
+
+    storedTopic = normalizeTopic(savedTopics[YEAR] || legacyTopic || '');
+
+    if (params.has('moji') && fromUrl === DEFAULT_TOPIC) {
+      storedTopic = DEFAULT_TOPIC;
+      syncTopicUrl(DEFAULT_TOPIC);
+    }
+
+    const initial = fromUrl || storedTopic || DEFAULT_TOPIC;
 
     if (Number.isFinite(Number(settings.brush))) {
       const brush = Math.min(60, Math.max(6, Number(settings.brush)));
@@ -1072,11 +1157,8 @@
     guide.textContent = initial;
     guide.classList.toggle('hidden', !guideToggle.checked);
     pressureRow.classList.toggle('off', !state.pressure);
-    titleKanji.textContent = initial;
     kanjiInput.value = initial;
-    document.title =
-      `「${initial.replace(/\n/g, ' ')}」 - ${YEAR}年 今年の漢字 | @hamusata`;
-    resetKanjiBtn.hidden = initial === '嵐';
+    updateHeading(initial);
     yearEl.textContent = String(YEAR);
     brushValue.textContent = String(state.brush);
 
