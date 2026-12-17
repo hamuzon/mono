@@ -79,6 +79,8 @@ main {
 }
 
 .hero h1 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: 'Potta One', cursive;
   font-weight: 400;
   font-size: clamp(1.9rem, 4.6vw, 3.15rem);
@@ -366,6 +368,10 @@ main {
   color: #5a3b63;
   text-decoration: none;
   transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.official-link[hidden] {
+  display: none;
 }
 
 .official-link:hover {
@@ -817,3 +823,4 @@ footer a:hover {
     letter-spacing: 0.08em;
   }
 }
+
