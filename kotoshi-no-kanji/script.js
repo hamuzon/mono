@@ -414,7 +414,11 @@
     }
 
     try {
-      history.replaceState(null, '', location.pathname);
+      history.replaceState(
+        null,
+        '',
+        `${location.pathname}?moji=${encodeURIComponent(topic)}`
+      );
     } catch (_) {}
 
     if (!options.silent) toast(`お題を「${topic}」にしました`);
@@ -460,7 +464,7 @@
   }
 
   function sharePageUrl() {
-    return `${SHARE_BASE}?kanji=${encodeURIComponent(state.topic)}`;
+    return `${SHARE_BASE}?moji=${encodeURIComponent(state.topic)}`;
   }
 
   function hashtagLine() {
@@ -1031,8 +1035,23 @@
 
   function init() {
     const params = new URLSearchParams(location.search);
+
+    if (params.has('kanji')) {
+      const legacy = params.get('kanji') || '';
+      const next = new URL(location.href);
+
+      next.searchParams.delete('kanji');
+
+      if (legacy && !next.searchParams.has('moji')) {
+        next.searchParams.set('moji', legacy);
+      }
+
+      location.replace(next.toString());
+      return;
+    }
+
     const settings = readSettings();
-    const fromUrl = normalizeTopic(params.get('kanji') || '');
+    const fromUrl = normalizeTopic(params.get('moji') || '');
     storedTopic = normalizeTopic(settings.topic || '');
     const initial = fromUrl || storedTopic || '嵐';
 
