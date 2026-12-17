@@ -78,9 +78,16 @@
 
       <aside class="panel">
         <div class="field">
-          <label for="kanjiInput">お題（漢字・かな・アルファベット）</label>
+          <label for="kanjiInput">お題（漢字・かな・アルファベット等）</label>
           <div class="input-row">
-            <input id="kanjiInput" type="text" maxlength="4" value="嵐" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <textarea
+              id="kanjiInput"
+              rows="2"
+              maxlength="192"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            >嵐</textarea>
             <button id="applyBtn" class="btn small" type="button">決定</button>
           </div>
           <div class="field-foot">

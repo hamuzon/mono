@@ -4,9 +4,18 @@
   const YEAR = 2026;
   const SITE = 'mono.hamusata.f5.si';
   const SHARE_BASE = 'https://mono.hamusata.f5.si/kotoshi-no-kanji/';
-  const MAX_TOPIC = 4;
+  const MAX_TOPIC = 48;
+  const MAX_LINES = 6;
+  const STORAGE_KEY = 'kotoshi-no-kanji-settings';
   const FONT_UI = '"Potta One", "Zen Kaku Gothic New", sans-serif';
-  const FONT_BRUSH = '"Yuji Syuku", serif';
+  const FONT_BRUSH = [
+    '"Yuji Syuku"',
+    '"Zen Kaku Gothic New"',
+    '"Apple Color Emoji"',
+    '"Segoe UI Emoji"',
+    '"Noto Color Emoji"',
+    'serif',
+  ].join(', ');
   const VIDEO_W = 1080;
   const VIDEO_H = 1350;
 
@@ -47,6 +56,7 @@
   };
 
   const view = { w: 0, h: 0, dpr: 1 };
+  let storedTopic = '';
   let activePointer = null;
   let busy = false;
   let toastTimer = 0;
@@ -54,14 +64,67 @@
 
   
 
+  function topicLines(text) {
+    return String(text || '').split('\n');
+  }
+
+  function measureAt100(c, text) {
+    c.save();
+    c.font = `400 100px ${FONT_BRUSH}`;
+    const widths = topicLines(text).map((line) => {
+      return c.measureText(line || ' ').width || 1;
+    });
+    c.restore();
+    return Math.max(...widths, 1);
+  }
+
   function guideFontPx(width) {
-    const base = width * 0.66;
-    if (Array.from(state.topic).length <= 1) return base;
-    ctx.save();
-    ctx.font = `400 ${base}px ${FONT_BRUSH}`;
-    const measured = ctx.measureText(state.topic).width || 1;
-    ctx.restore();
-    return Math.min(base, (width * 0.82 * base) / measured);
+    const lines = topicLines(state.topic).length;
+    const cap = width * 0.66;
+    const byWidth = (width * 0.86 * 100) / measureAt100(ctx, state.topic);
+    const byHeight = (width * 0.86) / (lines * 1.15);
+    return Math.max(12, Math.min(cap, byWidth, byHeight));
+  }
+
+  function fitGuide() {
+    const width = view.w || paper.getBoundingClientRect().width;
+    if (width < 1) return;
+    guide.style.fontSize = `${Math.round(guideFontPx(width))}px`;
+  }
+
+  async function loadTopicFonts(text) {
+    if (!document.fonts || typeof document.fonts.load !== 'function') return;
+    try {
+      await Promise.all([
+        document.fonts.load(`400 100px ${FONT_BRUSH}`, text),
+        document.fonts.load(`400 44px ${FONT_UI}`),
+      ]);
+      await document.fonts.ready;
+    } catch (_) {}
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          topic: storedTopic,
+          brush: state.brush,
+          guide: guideToggle.checked,
+          pressure: pressureToggle.checked,
+          videoFormat: videoFormatSelect.value,
+        })
+      );
+    } catch (_) {}
+  }
+
+  function readSettings() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
   }
 
   function resize() {
@@ -77,7 +140,7 @@
     canvas.height = Math.round(rect.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    guide.style.fontSize = `${Math.round(guideFontPx(rect.width))}px`;
+    fitGuide();
     updateBrushPreview();
 
     redraw();
@@ -259,6 +322,7 @@
     state.brush = Number(brushInput.value);
     brushValue.textContent = String(state.brush);
     updateBrushPreview();
+    saveSettings();
   });
 
   pressureToggle.addEventListener('change', () => {
@@ -267,10 +331,12 @@
     if (!state.pressure) updatePressureMeter(0);
     redraw();
     updateBrushPreview();
+    saveSettings();
   });
 
   guideToggle.addEventListener('change', () => {
     guide.classList.toggle('hidden', !guideToggle.checked);
+    saveSettings();
   });
 
   window.addEventListener('keydown', (e) => {
@@ -284,9 +350,42 @@
 
   
 
+  function graphemes(text) {
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      const segmenter = new Intl.Segmenter('ja', { granularity: 'grapheme' });
+      return Array.from(segmenter.segment(text), (part) => part.segment);
+    }
+    return Array.from(text);
+  }
+
   function normalizeTopic(raw) {
-    const compact = String(raw || '').replace(/\s+/g, '');
-    return Array.from(compact).slice(0, MAX_TOPIC).join('');
+    const lines = String(raw || '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/\t/g, '  ')
+      .split('\n')
+      .map((line) => line.replace(/\s+$/g, ''));
+
+    while (lines.length && !lines[0].trim()) lines.shift();
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+
+    const kept = [];
+    for (const line of lines) {
+      if (!line.trim() && !(kept[kept.length - 1] || '').trim()) continue;
+      kept.push(line);
+      if (kept.length >= MAX_LINES) break;
+    }
+
+    let result = '';
+    let count = 0;
+    for (const part of graphemes(kept.join('\n'))) {
+      if (part !== '\n') {
+        if (count >= MAX_TOPIC) break;
+        count += 1;
+      }
+      result += part;
+    }
+
+    return result.replace(/[ \n]+$/g, '');
   }
 
   function topicTag() {
@@ -295,11 +394,16 @@
 
   function setTopic(topic, options = {}) {
     state.topic = topic;
+    storedTopic = topic;
     guide.textContent = topic;
     titleKanji.textContent = topic;
     kanjiInput.value = topic;
-    document.title = `「${topic}」 - ${YEAR}年 今年の漢字 | @hamusata`;
+    document.title =
+      `「${topic.replace(/\n/g, ' ')}」 - ${YEAR}年 今年の漢字 | @hamusata`;
     resetKanjiBtn.hidden = topic === '嵐';
+    fitGuide();
+    loadTopicFonts(topic).then(fitGuide);
+    saveSettings();
 
     if (state.strokes.length) {
       state.strokes = [];
@@ -329,6 +433,7 @@
 
     if (topic === state.topic) {
       kanjiInput.value = topic;
+      fitGuide();
       toast(`すでに「${topic}」だよ`);
       return;
     }
@@ -338,7 +443,7 @@
 
   applyBtn.addEventListener('click', applyInput);
   kanjiInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       applyInput();
     }
@@ -401,12 +506,28 @@
     c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   }
 
-  function fitTextFont(c, text, box, baseRatio, maxRatio) {
-    const base = box * baseRatio;
-    c.font = `400 ${base}px ${FONT_BRUSH}`;
-    const measured = c.measureText(text).width || 1;
-    const max = box * maxRatio;
-    return measured > max ? base * (max / measured) : base;
+  function textBlockFont(c, text, maxWidth, maxHeight, cap) {
+    const lines = topicLines(text).length;
+    const byWidth = (maxWidth * 100) / measureAt100(c, text);
+    const byHeight = maxHeight / (lines * 1.15);
+    return Math.max(12, Math.min(cap, byWidth, byHeight));
+  }
+
+  function paintTextBlock(c, text, centerX, centerY, maxWidth, maxHeight, cap) {
+    const lines = topicLines(text);
+    const fontSize = textBlockFont(c, text, maxWidth, maxHeight, cap);
+    const lineHeight = fontSize * 1.15;
+    const firstY = centerY - ((lines.length - 1) * lineHeight) / 2;
+
+    c.save();
+    c.font = `400 ${fontSize}px ${FONT_BRUSH}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    lines.forEach((line, index) => {
+      c.fillText(line, centerX, firstY + index * lineHeight);
+    });
+    c.restore();
+    return fontSize;
   }
 
   function paintStrokes(c, offsetX, offsetY, size) {
@@ -490,12 +611,19 @@
     g.fillRect(px, py + ps / 2 - 1, ps, 2);
 
     if (withGuide) {
-      const fontSize = fitTextFont(g, state.topic, ps, 0.66, 0.82);
-      g.fillStyle = 'rgba(70, 48, 40, 0.12)';
-      g.font = `400 ${fontSize}px ${FONT_BRUSH}`;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText(state.topic, px + ps / 2, py + ps / 2);
+      g.save();
+      g.globalAlpha = 0.55;
+      g.fillStyle = 'rgba(70, 48, 40, 0.22)';
+      paintTextBlock(
+        g,
+        state.topic,
+        px + ps / 2,
+        py + ps / 2,
+        ps * 0.86,
+        ps * 0.86,
+        ps * 0.66
+      );
+      g.restore();
     }
 
     g.restore();
@@ -509,8 +637,7 @@
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = '#3a2b3f';
-    g.font = `400 104px ${FONT_BRUSH}`;
-    g.fillText(`「${state.topic}」`, W / 2, 1158);
+    paintTextBlock(g, `「${state.topic}」`, W / 2, 1150, W - 140, 118, 104);
 
     g.fillStyle = 'rgba(58, 43, 63, 0.78)';
     g.font = `700 30px ${FONT_UI}`;
@@ -524,13 +651,7 @@
   }
 
   async function loadFonts() {
-    try {
-      await Promise.all([
-        document.fonts.load(`400 100px ${FONT_BRUSH}`),
-        document.fonts.load(`400 44px ${FONT_UI}`),
-      ]);
-      await document.fonts.ready;
-    } catch (_) {}
+    await loadTopicFonts(state.topic);
   }
 
   async function buildShareImage() {
@@ -563,7 +684,11 @@
   }
 
   function safeName(text) {
-    return String(text).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').slice(0, 24) || 'kanji';
+    const cleaned = String(text)
+      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return graphemes(cleaned).slice(0, 24).join('') || 'kanji';
   }
 
   function buildFileName(ext) {
@@ -893,6 +1018,7 @@
   }
 
   videoBtn.addEventListener('click', saveVideo);
+  videoFormatSelect.addEventListener('change', saveSettings);
 
   
 
@@ -905,18 +1031,43 @@
 
   function init() {
     const params = new URLSearchParams(location.search);
-    const initial = normalizeTopic(params.get('kanji') || '') || '嵐';
+    const settings = readSettings();
+    const fromUrl = normalizeTopic(params.get('kanji') || '');
+    storedTopic = normalizeTopic(settings.topic || '');
+    const initial = fromUrl || storedTopic || '嵐';
+
+    if (Number.isFinite(Number(settings.brush))) {
+      const brush = Math.min(60, Math.max(6, Number(settings.brush)));
+      state.brush = brush;
+      brushInput.value = String(brush);
+    }
+    if (typeof settings.guide === 'boolean') {
+      guideToggle.checked = settings.guide;
+    }
+    if (typeof settings.pressure === 'boolean') {
+      pressureToggle.checked = settings.pressure;
+      state.pressure = settings.pressure;
+    }
 
     state.topic = initial;
     guide.textContent = initial;
+    guide.classList.toggle('hidden', !guideToggle.checked);
+    pressureRow.classList.toggle('off', !state.pressure);
     titleKanji.textContent = initial;
     kanjiInput.value = initial;
-    document.title = `「${initial}」 - ${YEAR}年 今年の漢字 | @hamusata`;
+    document.title =
+      `「${initial.replace(/\n/g, ' ')}」 - ${YEAR}年 今年の漢字 | @hamusata`;
     resetKanjiBtn.hidden = initial === '嵐';
     yearEl.textContent = String(YEAR);
     brushValue.textContent = String(state.brush);
 
     setupVideoFormats();
+    if (
+      settings.videoFormat !== undefined &&
+      videoFormats[Number(settings.videoFormat)]
+    ) {
+      videoFormatSelect.value = String(settings.videoFormat);
+    }
     updateButtons();
     updateVideoLength();
     resize();
@@ -927,9 +1078,12 @@
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', resize);
 
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(resize).catch(() => {});
-    }
+    const showGuide = () => {
+      fitGuide();
+      guide.classList.add('ready');
+    };
+    loadTopicFonts(initial).then(showGuide);
+    setTimeout(showGuide, 900);
   }
 
   init();
