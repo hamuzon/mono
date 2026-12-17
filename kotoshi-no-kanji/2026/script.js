@@ -422,10 +422,10 @@
   }
 
   function updateHeading(topic) {
-    yearLabel.textContent = `${YEAR}年`;
+    yearLabel.textContent = `${YEAR}年の`;
     pageTitle.textContent = topic === DEFAULT_TOPIC ? '今年の漢字' : topic;
     titleKanji.textContent = topic;
-    document.title = `${YEAR}年 今年の漢字 @hamusta`;
+    document.title = `${YEAR}年の今年の漢字 @hamusata`;
     resetKanjiBtn.textContent = `↺ ${DEFAULT_TOPIC}に戻す`;
     resetKanjiBtn.hidden = topic === DEFAULT_TOPIC;
     officialLink.hidden = topic !== DEFAULT_TOPIC;
@@ -514,7 +514,7 @@
       return `${YEAR}年の今年の漢字は「${state.topic}」でした。`;
     }
 
-    return `${YEAR}年のお題は「${state.topic}」でした。`;
+    return `${YEAR}年の今年の漢字のお題は「${state.topic}」でした。`;
   }
 
   function sharePageUrl() {
@@ -655,8 +655,8 @@
     g.font = `400 44px ${FONT_UI}`;
     g.fillText(
       state.topic === DEFAULT_TOPIC
-        ? `${YEAR}年 今年の漢字`
-        : `${YEAR}年`,
+        ? `${YEAR}年の今年の漢字`
+        : `${YEAR}年の`,
       W / 2,
       92
     );
@@ -773,7 +773,7 @@
     const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
     const time = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
     const prefix =
-      state.topic === DEFAULT_TOPIC ? '今年の漢字' : `${YEAR}年`;
+      state.topic === DEFAULT_TOPIC ? `${YEAR}年の今年の漢字` : `${YEAR}年の`;
 
     return `${prefix}-${safeName(state.topic)}-_${date}_${time}.${ext}`;
   }
