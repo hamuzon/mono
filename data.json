@@ -107,6 +107,11 @@
       "url": "/kotoshi-no-kanji/2026/"
     },
     {
+      "title": "電卓 / Calculator",
+      "text": "四則演算、パーセント、符号反転、計算履歴、コピー機能、キーボード操作に対応したシンプルな電卓アプリです。 / A simple calculator with history, copy, and keyboard support.",
+      "url": "/calculator/"
+    },
+    {
       "title": "Test Lab",
       "text": "テスト・実験・動作確認に使用するサイトです。 / This site is used for testing, experiments, and development.",
       "url": "https://test-lab.hamusata.f5.si/"

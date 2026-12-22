@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="四則演算、パーセント、符号反転、計算履歴、コピー機能、キーボード操作に対応したシンプルな電卓アプリです。">
+  <link rel="canonical" href="https://mono.hamusata.f5.si/calculator/">
+  <meta property="og:title" content="電卓 / Calculator">
+  <meta property="og:description" content="四則演算、パーセント、符号反転、計算履歴、コピー機能、キーボード操作に対応したシンプルな電卓アプリです。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mono.hamusata.f5.si/calculator/">
+  <meta property="og:locale" content="ja_JP">
+  <title>電卓 / Calculator</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f4f5f7;
+      --card: #ffffff;
+      --card-border: #e2e5ea;
+      --border: #d8dce3;
+      --foreground: #1a1d24;
+      --muted-foreground: #667085;
+      --secondary: #eef0f4;
+      --secondary-foreground: #2f3644;
+      --accent: #e8eefc;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #15803d;
+      --error: #dc2626;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f1115;
+        --card: #181b22;
+        --card-border: #2a2f3a;
+        --border: #323846;
+        --foreground: #f3f4f6;
+        --muted-foreground: #9ca3af;
+        --secondary: #232833;
+        --secondary-foreground: #e5e7eb;
+        --accent: #1e2942;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #4ade80;
+        --error: #f87171;
+        --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .calculator-shell {
+      width: 100%;
+      max-width: 360px;
+      background-color: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      user-select: none;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px 10px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      cursor: pointer;
+      transition: opacity 120ms ease;
+    }
+
+    .pill-btn:hover {
+      opacity: 0.85;
+    }
+
+    .copy-toast {
+      font-size: 12px;
+      color: var(--success);
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    .copy-toast.is-visible {
+      opacity: 1;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .display-wrap {
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background-color: var(--background);
+      cursor: pointer;
+    }
+
+    .expression {
+      text-align: right;
+      font-size: 13px;
+      color: var(--muted-foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      min-height: 20px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .display {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      min-height: 44px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .size-xl { font-size: 32px; }
+    .size-lg { font-size: 26px; }
+    .size-md { font-size: 21px; }
+    .size-sm { font-size: 18px; }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .key-btn {
+      font-family: inherit;
+      height: 54px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 80ms ease, filter 120ms ease, background-color 120ms ease;
+    }
+
+    .key-btn:hover {
+      filter: brightness(0.95);
+    }
+
+    .key-btn:active,
+    .key-btn.is-active {
+      transform: scale(0.95);
+      filter: brightness(0.88);
+    }
+
+    .num-key {
+      background-color: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fn-key {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .op-key {
+      background-color: var(--accent);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .op-key.is-selected {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    .eq-key {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border: 1px solid var(--primary);
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .history-panel {
+      height: 310px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background-color: var(--background);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .clear-history-btn {
+      font-family: inherit;
+      font-size: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .clear-history-btn:hover {
+      color: var(--error);
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-empty {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      text-align: center;
+      padding: 40px 0;
+      margin: 0;
+    }
+
+    .history-item {
+      width: 100%;
+      text-align: right;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .history-item:hover {
+      background-color: var(--secondary);
+      border-color: var(--border);
+    }
+
+    .history-expr {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-result {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .page-footer {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .page-footer a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 420px) {
+      .hint {
+        display: none;
+      }
+      .calculator-shell {
+        padding: 14px;
+      }
+      .key-btn {
+        height: 50px;
+      }
+      .history-panel {
+        height: 290px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator-shell" aria-label="電卓">
+    <div class="top-bar">
+      <div class="top-left">
+        <button id="historyToggle" type="button" class="pill-btn" title="計算履歴を表示">
+          履歴 <span id="historyCount">0</span>
+        </button>
+        <span id="copyToast" class="copy-toast" role="status" aria-live="polite">コピーしました</span>
+      </div>
+      <span class="hint">キーボード対応</span>
+    </div>
+
+    <div id="displayWrap" class="display-wrap" title="クリックして結果をコピー">
+      <div id="expression" class="expression"></div>
+      <div id="display" class="display size-xl">0</div>
+    </div>
+
+    <div id="keypad" class="keypad">
+      <button type="button" data-action="clear" data-key="Escape" class="key-btn fn-key">AC</button>
+      <button type="button" data-action="backspace" data-key="Backspace" class="key-btn fn-key" aria-label="1文字削除">⌫</button>
+      <button type="button" data-action="percent" data-key="%" class="key-btn fn-key">%</button>
+      <button type="button" data-op="/" data-key="/" class="key-btn op-key" aria-label="割る">÷</button>
+
+      <button type="button" data-num="7" data-key="7" class="key-btn num-key">7</button>
+      <button type="button" data-num="8" data-key="8" class="key-btn num-key">8</button>
+      <button type="button" data-num="9" data-key="9" class="key-btn num-key">9</button>
+      <button type="button" data-op="*" data-key="*" class="key-btn op-key" aria-label="掛ける">×</button>
+
+      <button type="button" data-num="4" data-key="4" class="key-btn num-key">4</button>
+      <button type="button" data-num="5" data-key="5" class="key-btn num-key">5</button>
+      <button type="button" data-num="6" data-key="6" class="key-btn num-key">6</button>
+      <button type="button" data-op="-" data-key="-" class="key-btn op-key" aria-label="引く">−</button>
+
+      <button type="button" data-num="1" data-key="1" class="key-btn num-key">1</button>
+      <button type="button" data-num="2" data-key="2" class="key-btn num-key">2</button>
+      <button type="button" data-num="3" data-key="3" class="key-btn num-key">3</button>
+      <button type="button" data-op="+" data-key="+" class="key-btn op-key" aria-label="足す">+</button>
+
+      <button type="button" data-action="negate" class="key-btn num-key" aria-label="符号反転">±</button>
+      <button type="button" data-num="0" data-key="0" class="key-btn num-key">0</button>
+      <button type="button" data-num="." data-key="." class="key-btn num-key">.</button>
+      <button type="button" data-action="equals" data-key="Enter" class="key-btn eq-key" aria-label="計算">=</button>
+    </div>
+
+    <div id="historyPanel" class="history-panel hidden">
+      <div class="history-header">
+        <span>計算履歴</span>
+        <button id="clearHistory" type="button" class="clear-history-btn">すべて消去</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <p class="history-empty">まだ履歴がありません</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <a href="/">← mono トップへ戻る</a>
+  </footer>
+
+  <script>
+    (() => {
+      const displayEl = document.getElementById('display');
+      const expressionEl = document.getElementById('expression');
+      const displayWrap = document.getElementById('displayWrap');
+      const copyToast = document.getElementById('copyToast');
+      const keypadEl = document.getElementById('keypad');
+      const historyPanel = document.getElementById('historyPanel');
+      const historyToggle = document.getElementById('historyToggle');
+      const historyList = document.getElementById('historyList');
+      const clearHistoryBtn = document.getElementById('clearHistory');
+      const opButtons = Array.from(document.querySelectorAll('[data-op]'));
+
+      const OP_SYMBOL = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+      const MAX_DIGITS = 15;
+
+      const state = {
+        current: '0',
+        previous: null,
+        operator: null,
+        overwrite: false,
+        lastOperator: null,
+        lastOperand: null,
+        expression: '',
+        isError: false,
+        history: [],
+        showingHistory: false,
+      };
+
+      function normalizeNumber(n) {
+        if (!Number.isFinite(n)) return null;
+        if (Object.is(n, -0)) return 0;
+        const rounded = parseFloat(n.toPrecision(12));
+        return Object.is(rounded, -0) ? 0 : rounded;
+      }
+
+      function formatForDisplay(raw) {
+        if (state.isError) return raw;
+        if (raw === '' || raw === '-') return raw || '0';
+        if (raw.includes('e') || raw.includes('E')) return raw;
+
+        const isNegative = raw.startsWith('-');
+        const unsigned = isNegative ? raw.slice(1) : raw;
+        const hasDot = unsigned.includes('.');
+        const [intPart, decPart] = unsigned.split('.');
+
+        const formattedInt = (intPart || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        const sign = isNegative ? '-' : '';
+        return hasDot ? `${sign}${formattedInt}.${decPart ?? ''}` : `${sign}${formattedInt}`;
+      }
+
+      function numberToRaw(n) {
+        const clean = normalizeNumber(n);
+        if (clean === null) return null;
+        const abs = Math.abs(clean);
+        if (abs !== 0 && (abs >= 1e15 || abs < 1e-9)) {
+          return clean.toExponential(6).replace(/\.?0+e/, 'e');
+        }
+        return String(clean);
+      }
+
+      function calculate(a, op, b) {
+        switch (op) {
+          case '+': return normalizeNumber(a + b);
+          case '-': return normalizeNumber(a - b);
+          case '*': return normalizeNumber(a * b);
+          case '/':
+            if (b === 0) return null;
+            return normalizeNumber(a / b);
+          default: return normalizeNumber(b);
+        }
+      }
+
+      function updateFontSize(text) {
+        displayEl.classList.remove('size-xl', 'size-lg', 'size-md', 'size-sm');
+        if (state.isError) {
+          displayEl.classList.add('size-sm');
+          return;
+        }
+        const len = text.length;
+        if (len <= 10) displayEl.classList.add('size-xl');
+        else if (len <= 14) displayEl.classList.add('size-lg');
+        else if (len <= 18) displayEl.classList.add('size-md');
+        else displayEl.classList.add('size-sm');
+      }
+
+      function render() {
+        const formatted = formatForDisplay(state.current);
+        displayEl.textContent = formatted;
+        displayEl.style.color = state.isError ? 'var(--error)' : 'var(--foreground)';
+        updateFontSize(formatted);
+        expressionEl.textContent = state.expression;
+
+        opButtons.forEach((btn) => {
+          const isSelected = !state.isError && state.operator === btn.dataset.op && state.overwrite;
+          btn.classList.toggle('is-selected', isSelected);
+        });
+
+        const countEl = document.getElementById('historyCount');
+        if (countEl) countEl.textContent = String(state.history.length);
+      }
+
+      function renderHistory() {
+        if (state.history.length === 0) {
+          historyList.innerHTML = '<p class="history-empty">まだ履歴がありません</p>';
+          return;
+        }
+        historyList.innerHTML = state.history
+          .map((item, idx) => `
+            <button type="button" data-history-idx="${idx}" class="history-item">
+              <div class="history-expr">${item.expr} =</div>
+              <div class="history-result">${formatForDisplay(item.result)}</div>
+            </button>
+          `)
+          .join('');
+      }
+
+      function addHistory(expr, result) {
+        state.history.unshift({ expr, result });
+        if (state.history.length > 30) state.history.pop();
+        if (state.showingHistory) renderHistory();
+      }
+
+      function setError(message = '0では割れません') {
+        state.isError = true;
+        state.current = message;
+        state.previous = null;
+        state.operator = null;
+        state.overwrite = true;
+        state.lastOperator = null;
+        state.lastOperand = null;
+      }
+
+      function resetAll() {
+        state.current = '0';
+        state.previous = null;
+        state.operator = null;
+        state.overwrite = false;
+        state.lastOperator = null;
+        state.lastOperand = null;
+        state.expression = '';
+        state.isError = false;
+        render();
+      }
+
+      function inputDigit(d) {
+        if (state.isError) resetAll();
+        if (state.overwrite) {
+          state.current = d === '.' ? '0.' : d;
+          state.overwrite = false;
+          if (!state.operator) state.expression = '';
+          render();
+          return;
+        }
+        if (d === '.') {
+          if (!state.current.includes('.')) state.current += '.';
+          render();
+          return;
+        }
+        const digitCount = state.current.replace(/[^0-9]/g, '').length;
+        if (digitCount >= MAX_DIGITS) return;
+        if (state.current === '0') {
+          state.current = d;
+        } else if (state.current === '-0') {
+          state.current = '-' + d;
+        } else {
+          state.current += d;
+        }
+        render();
+      }
+
+      function inputOperator(op) {
+        if (state.isError) {
+          resetAll();
+          return;
+        }
+        const currentVal = parseFloat(state.current);
+
+        if (state.operator && !state.overwrite) {
+          const result = calculate(state.previous, state.operator, currentVal);
+          if (result === null) {
+            setError();
+            render();
+            return;
+          }
+          const raw = numberToRaw(result);
+          if (raw === null) {
+            setError('オーバーフロー');
+            render();
+            return;
+          }
+          state.previous = result;
+          state.current = raw;
+        } else {
+          state.previous = currentVal;
+        }
+
+        state.operator = op;
+        state.overwrite = true;
+        state.lastOperator = null;
+        state.lastOperand = null;
+        state.expression = `${formatForDisplay(numberToRaw(state.previous))} ${OP_SYMBOL[op]}`;
+        render();
+      }
+
+      function handleEquals() {
+        if (state.isError) {
+          resetAll();
+          return;
+        }
+
+        let op = state.operator;
+        let a = state.previous;
+        let b = parseFloat(state.current);
+
+        if (!op) {
+          if (state.lastOperator === null || state.lastOperand === null) return;
+          op = state.lastOperator;
+          a = parseFloat(state.current);
+          b = state.lastOperand;
+        } else {
+          state.lastOperator = op;
+          state.lastOperand = b;
+        }
+
+        const exprText = `${formatForDisplay(numberToRaw(a))} ${OP_SYMBOL[op]} ${formatForDisplay(numberToRaw(b))}`;
+        const result = calculate(a, op, b);
+        if (result === null) {
+          state.expression = exprText;
+          setError();
+          render();
+          return;
+        }
+        const raw = numberToRaw(result);
+        if (raw === null) {
+          state.expression = exprText;
+          setError('オーバーフロー');
+          render();
+          return;
+        }
+
+        state.expression = `${exprText} =`;
+        state.current = raw;
+        state.previous = null;
+        state.operator = null;
+        state.overwrite = true;
+        addHistory(exprText, raw);
+        render();
+      }
+
+      function handleBackspace() {
+        if (state.isError || state.overwrite) {
+          if (state.isError) resetAll();
+          return;
+        }
+        if (state.current.length <= 1 || (state.current.length === 2 && state.current.startsWith('-'))) {
+          state.current = '0';
+        } else {
+          state.current = state.current.slice(0, -1);
+        }
+        render();
+      }
+
+      function handleNegate() {
+        if (state.isError) return;
+        const val = parseFloat(state.current);
+        if (val === 0) {
+          state.current = '0';
+        } else if (state.current.startsWith('-')) {
+          state.current = state.current.slice(1);
+        } else {
+          state.current = '-' + state.current;
+        }
+        render();
+      }
+
+      function handlePercent() {
+        if (state.isError) return;
+        const val = parseFloat(state.current);
+        const nextVal = (state.previous !== null && (state.operator === '+' || state.operator === '-'))
+          ? normalizeNumber((state.previous * val) / 100)
+          : normalizeNumber(val / 100);
+        const raw = numberToRaw(nextVal);
+        if (raw === null) setError('エラー');
+        else state.current = raw;
+        render();
+      }
+
+      function toggleHistory(force) {
+        state.showingHistory = typeof force === 'boolean' ? force : !state.showingHistory;
+        keypadEl.classList.toggle('hidden', state.showingHistory);
+        historyPanel.classList.toggle('hidden', !state.showingHistory);
+        if (state.showingHistory) {
+          historyToggle.textContent = 'キーパッドに戻る';
+          renderHistory();
+        } else {
+          historyToggle.innerHTML = `履歴 <span id="historyCount">${state.history.length}</span>`;
+        }
+      }
+
+      let toastTimer = null;
+      function showCopyToast() {
+        copyToast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          copyToast.classList.remove('is-visible');
+        }, 1200);
+      }
+
+      function copyResult() {
+        if (state.isError) return;
+        const text = state.current;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showCopyToast).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showCopyToast();
+          } catch (_) {}
+          document.body.removeChild(ta);
+        }
+      }
+
+      function flashButton(selector) {
+        const btn = document.querySelector(selector);
+        if (!btn) return;
+        btn.classList.add('is-active');
+        setTimeout(() => btn.classList.remove('is-active'), 110);
+      }
+
+      keypadEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.num !== undefined) {
+          inputDigit(btn.dataset.num);
+        } else if (btn.dataset.op) {
+          inputOperator(btn.dataset.op);
+        } else {
+          switch (btn.dataset.action) {
+            case 'clear': resetAll(); break;
+            case 'backspace': handleBackspace(); break;
+            case 'percent': handlePercent(); break;
+            case 'negate': handleNegate(); break;
+            case 'equals': handleEquals(); break;
+          }
+        }
+      });
+
+      displayWrap.addEventListener('click', copyResult);
+      historyToggle.addEventListener('click', () => toggleHistory());
+
+      clearHistoryBtn.addEventListener('click', () => {
+        state.history = [];
+        renderHistory();
+        if (!state.showingHistory) render();
+      });
+
+      historyList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-history-idx]');
+        if (!btn) return;
+        const item = state.history[Number(btn.dataset.historyIdx)];
+        if (!item) return;
+        state.current = item.result;
+        state.expression = `${item.expr} =`;
+        state.previous = null;
+        state.operator = null;
+        state.overwrite = true;
+        state.isError = false;
+        toggleHistory(false);
+        render();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const key = e.key;
+        if ((key >= '0' && key <= '9') || key === '.') {
+          e.preventDefault();
+          if (state.showingHistory) toggleHistory(false);
+          inputDigit(key);
+          flashButton(`[data-key="${key}"]`);
+        } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+          e.preventDefault();
+          if (state.showingHistory) toggleHistory(false);
+          inputOperator(key);
+          flashButton(`[data-key="${key}"]`);
+        } else if (key === 'Enter' || key === '=') {
+          e.preventDefault();
+          if (state.showingHistory) toggleHistory(false);
+          handleEquals();
+          flashButton('[data-key="Enter"]');
+        } else if (key === 'Backspace') {
+          e.preventDefault();
+          handleBackspace();
+          flashButton('[data-key="Backspace"]');
+        } else if (key === 'Escape' || key === 'c' || key === 'C') {
+          e.preventDefault();
+          resetAll();
+          flashButton('[data-key="Escape"]');
+        } else if (key === '%') {
+          e.preventDefault();
+          handlePercent();
+          flashButton('[data-key="%"]');
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
