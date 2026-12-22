@@ -1,4 +1,3 @@
-
 {
   "cards": [
     {
@@ -9,7 +8,7 @@
     {
       "title": "ビデオプレーヤー",
       "text": "YouTube ▶️ とニコニコ動画 📺 に対応した動画再生ツール / Video player compatible with YouTube ▶️ and Niconico 📺",
-      "url": "/Video_Player/"
+      "url": "https://video-hub.hamusata.f5.si/Video_Player/"
     },
     {
       "title": "御神籤(おみくじ)HUB",
