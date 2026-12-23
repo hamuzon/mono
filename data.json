@@ -1,15 +1,9 @@
-
 {
   "cards": [
     {
       "title": "Battery API",
       "text": "Battery 🔋 API を使った情報取得・表示ページ / Battery status 🔋 viewer using the Battery API",
       "url": "/battery/"
-    },
-    {
-      "title": "ビデオプレーヤー",
-      "text": "YouTube ▶️ とニコニコ動画 📺 に対応した動画再生ツール / Video player compatible with YouTube ▶️ and Niconico 📺",
-      "url": "/Video_Player/"
     },
     {
       "title": "御神籤(おみくじ)HUB",
