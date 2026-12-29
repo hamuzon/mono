@@ -101,6 +101,11 @@
       "url": "/kotoshi-no-kanji/2026/"
     },
     {
+      "title": "オセロ / Othello",
+      "text": "CPUと対戦できるブラウザオセロ。色・先手後手・強さを選べます / A browser Othello game you can play against a CPU",
+      "url": "/othello/"
+    },
+    {
       "title": "Test Lab",
       "text": "テスト・実験・動作確認に使用するサイトです。 / This site is used for testing, experiments, and development.",
       "url": "https://test-lab.hamusata.f5.si/"
